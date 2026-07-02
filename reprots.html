@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+  <title>JQN · Reports</title>
+  <!-- Tailwind + Google Fonts (Inter) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 (free) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- SheetJS for Excel export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <!-- jsPDF for PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { background: #f1f5f9; }
+    .filter-card {
+      transition: all 0.3s ease;
+    }
+    .filter-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+    .stat-card {
+      transition: all 0.2s;
+    }
+    .stat-card:hover {
+      transform: scale(1.02);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+    .receipt-print { display: none; }
+    .custom-range-fields {
+      transition: all 0.3s ease;
+    }
+    .custom-range-fields.hidden {
+      display: none;
+    }
+    .table-row {
+      transition: all 0.15s;
+    }
+    .table-row:hover {
+      background: #f0fdf4;
+    }
+    .loading-spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #065f46;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .asset-badge {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    .donation-badge {
+      background: #d1fae5;
+      color: #065f46;
+    }
+    .event-badge {
+      background: #fce4ec;
+      color: #c62828;
+    }
+    .refresh-btn {
+      transition: all 0.3s;
+    }
+    .refresh-btn:hover {
+      transform: rotate(180deg);
+    }
+    .page-info {
+      font-size: 0.875rem;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      .receipt-print, .receipt-print * { visibility: visible; }
+      .receipt-print { 
+        display: block; 
+        position: fixed; 
+        left: 0; top: 0; 
+        width: 100%;
+        background: white;
+        padding: 1rem;
+        font-size: 12px;
+        box-shadow: none;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased text-slate-700">
+
+<div class="flex h-screen overflow-hidden">
+  <!-- ========== SIDEBAR: REPORTS ACTIVE ========== -->
+  <aside class="w-20 bg-white shadow-lg flex flex-col items-center py-6 space-y-8 border-r border-slate-200/60 no-print">
+    <div class="text-emerald-700 text-2xl font-bold tracking-tight">JQN</div>
+    <nav class="flex flex-col items-center space-y-6 text-slate-400">
+      <a href="dashboard.html" class="hover:text-slate-600 text-center"><i class="fas fa-chart-pie text-2xl"></i><span class="block text-[11px] font-medium mt-1">Dashboard</span></a>
+      <a href="Index.html" class="hover:text-slate-600 text-center"><i class="fas fa-hand-holding-heart text-2xl"></i><span class="block text-[11px] font-medium mt-1">Donation</span></a>
+      <a href="Events.html" class="hover:text-slate-600 text-center"><i class="fas fa-calendar-alt text-2xl"></i><span class="block text-[11px] font-medium mt-1">Events</span></a>
+      <a href="reprots.html" class="text-emerald-700 bg-emerald-50 p-2 rounded-xl text-center"><i class="fas fa-chart-bar text-2xl"></i><span class="block text-[11px] font-medium mt-1 text-emerald-800">Reports</span></a>
+    </nav>
+    <div class="mt-auto text-slate-300 text-xs"><i class="fas fa-cog"></i></div>
+  </aside>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <div class="flex-1 flex flex-col overflow-y-auto">
+    <!-- TOP BAR -->
+    <header class="bg-white/80 backdrop-blur-sm border-b border-slate-200/60 px-8 py-3 flex justify-between items-center no-print">
+      <div>
+        <h1 class="text-xl font-semibold text-slate-800">JQN · <span class="text-emerald-700">Reports</span></h1>
+        <p class="text-xs text-slate-400">Imambargah · Shia Mosque</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="text-sm text-slate-500 bg-slate-100 px-3 py-1 rounded-full"><i class="far fa-calendar-alt mr-2"></i><span id="currentDateTime"></span></span>
+        <button id="refreshDataBtn" class="text-emerald-600 hover:text-emerald-800 refresh-btn" title="Refresh Data">
+          <i class="fas fa-sync-alt"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- REPORT CONTENT -->
+    <div class="flex-1 overflow-y-auto p-6 space-y-6">
+      
+      <!-- ====== FILTER SECTION ====== -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/60 p-6 filter-card no-print">
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="text-lg font-semibold text-slate-800 flex items-center gap-2">
+            <i class="fas fa-filter text-emerald-600"></i> Filter Reports
+          </h2>
+          <button id="resetFiltersBtn" class="text-sm text-slate-500 hover:text-emerald-600 transition">
+            <i class="fas fa-undo mr-1"></i> Reset Filters
+          </button>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Date Range Filter -->
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Date Range</label>
+            <select id="dateRange" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+              <option value="today">Today</option>
+              <option value="yesterday">Yesterday</option>
+              <option value="week">This Week</option>
+              <option value="month" selected>This Month</option>
+              <option value="quarter">This Quarter</option>
+              <option value="year">This Year</option>
+              <option value="all">All Time</option>
+              <option value="custom">Custom Range</option>
+            </select>
+          </div>
+          
+          <!-- Custom Date Range - Hidden by default -->
+          <div class="custom-range-fields hidden md:col-span-2">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-slate-600 mb-1">From</label>
+                <input type="date" id="dateFrom" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-600 mb-1">To</label>
+                <input type="date" id="dateTo" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
+          <!-- Report Type Filter -->
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Report Type</label>
+            <select id="reportType" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+              <option value="all">All Transactions</option>
+              <option value="donation">Donations (Cash)</option>
+              <option value="asset_donation">Asset Donations</option>
+              <option value="Sadqah">Sadqah</option>
+              <option value="Khums">Khums</option>
+              <option value="Niyaz">Niyaz</option>
+              <option value="Imambargah Fund">Imambargah Fund</option>
+              <option value="General">General</option>
+              <option value="event">Events all kinds</option>
+              <option value="Majlis">Majlis</option>
+              <option value="Jashan">Jashan</option>
+            </select>
+          </div>
+          
+          <!-- Payment Method Filter -->
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Payment Method</label>
+            <select id="paymentMethod" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+              <option value="all">All Methods</option>
+              <option value="Cash">Cash</option>
+              <option value="Card">Card</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Giving Item">Giving Item</option>
+              <option value="Money to Buy">Money to Buy</option>
+            </select>
+          </div>
+          
+          <!-- Funds Type Filter (for Asset Donations) -->
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Funds Type</label>
+            <select id="fundsType" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+              <option value="all">All Types</option>
+              <option value="Giving Item">Giving the Item</option>
+              <option value="Money to Buy">Money to Buy Item</option>
+            </select>
+          </div>
+          
+          <!-- Amount Range Filter -->
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Min Amount (PKR)</label>
+            <input type="number" id="minAmount" placeholder="0" value="0" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+          </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
+          <div>
+            <label class="block text-sm font-medium text-slate-600 mb-1">Max Amount (PKR)</label>
+            <input type="number" id="maxAmount" placeholder="10000000" value="10000000" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+          </div>
+          <div class="md:col-span-3"></div>
+        </div>
+        
+        <div class="flex flex-wrap gap-3 mt-6">
+          <button id="generateReportBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white px-8 py-2.5 rounded-xl text-sm font-medium transition shadow-sm flex items-center gap-2">
+            <i class="fas fa-chart-line"></i> Generate Report
+          </button>
+          <button id="exportPdfBtn" class="bg-purple-600 hover:bg-purple-700 text-white px-8 py-2.5 rounded-xl text-sm font-medium transition shadow-sm flex items-center gap-2">
+            <i class="fas fa-file-pdf"></i> Export PDF
+          </button>
+          <button id="exportExcelBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-2.5 rounded-xl text-sm font-medium transition shadow-sm flex items-center gap-2">
+            <i class="fas fa-file-excel"></i> Export Excel
+          </button>
+        </div>
+      </div>
+
+      <!-- ====== TABLE ====== -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/60 p-4 no-print">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="font-semibold text-slate-800">Transaction Records</h3>
+            <p class="text-xs text-slate-400" id="recordCount">Loading...</p>
+          </div>
+          <div id="loadingIndicator" class="hidden">
+            <div class="loading-spinner"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
+          <div class="rounded-xl bg-emerald-50 p-4">
+            <p class="text-xs font-medium text-emerald-700">Total Transactions</p>
+            <p id="totalTransactions" class="text-2xl font-semibold text-slate-800">0</p>
+          </div>
+          <div class="rounded-xl bg-sky-50 p-4">
+            <p class="text-xs font-medium text-sky-700">Total Amount</p>
+            <p id="totalAmount" class="text-2xl font-semibold text-slate-800">₨ 0</p>
+          </div>
+          <div class="rounded-xl bg-amber-50 p-4">
+            <p class="text-xs font-medium text-amber-700">Cash Donations</p>
+            <p id="totalDonations" class="text-2xl font-semibold text-slate-800">0</p>
+          </div>
+          <div class="rounded-xl bg-purple-50 p-4">
+            <p class="text-xs font-medium text-purple-700">Events</p>
+            <p id="totalEvents" class="text-2xl font-semibold text-slate-800">0</p>
+          </div>
+          <div class="rounded-xl bg-yellow-50 p-4">
+            <p class="text-xs font-medium text-yellow-700">Asset Donations</p>
+            <p id="totalAssetDonations" class="text-2xl font-semibold text-slate-800">0</p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr>
+                <th class="px-4 py-3 text-left">#</th>
+                <th class="px-4 py-3 text-left">Date</th>
+                <th class="px-4 py-3 text-left">Type</th>
+                <th class="px-4 py-3 text-left">Category</th>
+                <th class="px-4 py-3 text-left">Donor</th>
+                <th class="px-4 py-3 text-left">Payment</th>
+                <th class="px-4 py-3 text-left">Asset Donation Type</th>
+                <th class="px-4 py-3 text-right">Amount (PKR)</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody">
+              <tr>
+                <td colspan="8" class="text-center py-8 text-slate-400">
+                  <i class="fas fa-inbox text-2xl block mb-2"></i>
+                  No records found
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex items-center justify-between mt-4 text-sm text-slate-500">
+          <div class="page-info">
+            Showing <span id="showingStart">0</span>-<span id="showingEnd">0</span> of <span id="totalRecords">0</span>
+            <span class="ml-2 text-xs text-slate-400">(Page <span id="currentPageDisplay">1</span> of <span id="totalPagesDisplay">1</span>)</span>
+          </div>
+          <div class="flex gap-2">
+            <button id="prevPage" class="rounded-lg border border-slate-200 px-3 py-1.5 disabled:opacity-50 hover:bg-slate-50 transition">Previous</button>
+            <button id="nextPage" class="rounded-lg border border-slate-200 px-3 py-1.5 disabled:opacity-50 hover:bg-slate-50 transition">Next</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== JAVASCRIPT ====== -->
+<script>
+  (function() {
+    console.log('🚀 Reports page initialized');
+    
+    // DOM refs
+    const dateRange = document.getElementById('dateRange');
+    const customRangeFields = document.querySelector('.custom-range-fields');
+    const dateFrom = document.getElementById('dateFrom');
+    const dateTo = document.getElementById('dateTo');
+    const reportType = document.getElementById('reportType');
+    const paymentMethod = document.getElementById('paymentMethod');
+    const fundsType = document.getElementById('fundsType');
+    const minAmount = document.getElementById('minAmount');
+    const maxAmount = document.getElementById('maxAmount');
+    const generateBtn = document.getElementById('generateReportBtn');
+    const resetBtn = document.getElementById('resetFiltersBtn');
+    const exportPdfBtn = document.getElementById('exportPdfBtn');
+    const exportExcelBtn = document.getElementById('exportExcelBtn');
+    const refreshBtn = document.getElementById('refreshDataBtn');
+    const tableBody = document.getElementById('reportTableBody');
+    const totalTransactions = document.getElementById('totalTransactions');
+    const totalAmount = document.getElementById('totalAmount');
+    const totalDonations = document.getElementById('totalDonations');
+    const totalEvents = document.getElementById('totalEvents');
+    const totalAssetDonations = document.getElementById('totalAssetDonations');
+    const recordCount = document.getElementById('recordCount');
+    const showingStart = document.getElementById('showingStart');
+    const showingEnd = document.getElementById('showingEnd');
+    const totalRecords = document.getElementById('totalRecords');
+    const currentPageDisplay = document.getElementById('currentPageDisplay');
+    const totalPagesDisplay = document.getElementById('totalPagesDisplay');
+    const prevPageBtn = document.getElementById('prevPage');
+    const nextPageBtn = document.getElementById('nextPage');
+    const loadingIndicator = document.getElementById('loadingIndicator');
+
+    let allTransactions = [];
+    let filteredData = [];
+    let currentPage = 1;
+    const itemsPerPage = 10;
+    let dataLoaded = false;
+
+    // ----- CLOCK -----
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('currentDateTime').textContent = now.toLocaleString('en-US', { 
+        month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' 
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    // ----- CUSTOM RANGE TOGGLE -----
+    dateRange.addEventListener('change', function() {
+      if (this.value === 'custom') {
+        customRangeFields.classList.remove('hidden');
+      } else {
+        customRangeFields.classList.add('hidden');
+      }
+    });
+
+    // ----- IMPROVED FUNDS TYPE EXTRACTION -----
+    function extractFundsType(details) {
+      if (!details) return 'N/A';
+      
+      const patterns = [
+        /Type:\s*(Giving Item|Money to Buy)/i,
+        /Type:\s*(Giving\s+Item|Money\s+to\s+Buy)/i,
+        /Purpose:\s*(Giving Item|Money to Buy)/i,
+        /Funds Type:\s*(Giving Item|Money to Buy)/i
+      ];
+      
+      for (const pattern of patterns) {
+        const match = details.match(pattern);
+        if (match) {
+          return match[1];
+        }
+      }
+      
+      if (details.includes('Giving Item') || details.includes('Giving the Item')) {
+        return 'Giving Item';
+      }
+      if (details.includes('Money to Buy') || details.includes('Money to Buy Item')) {
+        return 'Money to Buy';
+      }
+      
+      return 'N/A';
+    }
+
+    function extractItemName(details) {
+      if (!details) return '';
+      const patterns = [
+        /Item:\s*([^·]+)/i,
+        /Item:\s*([^,]+)/i,
+        /Asset:\s*([^·]+)/i
+      ];
+      for (const pattern of patterns) {
+        const match = details.match(pattern);
+        if (match) {
+          return match[1].trim();
+        }
+      }
+      return '';
+    }
+
+    // ----- LOAD TRANSACTIONS FROM DB -----
+    async function loadTransactions(showLoadingIndicator = true) {
+      try {
+        if (showLoadingIndicator) showLoading(true);
+        recordCount.textContent = 'Fetching data from database...';
+        
+        console.log('📡 Fetching transactions from /api/transactions...');
+        const response = await fetch('/api/transactions', {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          cache: 'no-cache'
+        });
+        
+        console.log('📊 Response status:', response.status);
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        console.log('📦 Data received:', data);
+        
+        let rows = [];
+        if (Array.isArray(data)) {
+          rows = data;
+        } else if (data.transactions && Array.isArray(data.transactions)) {
+          rows = data.transactions;
+          console.log('✅ Data has transactions array with', rows.length, 'items (count:', data.count, ')');
+        } else if (data.data && Array.isArray(data.data)) {
+          rows = data.data;
+        } else if (data.rows && Array.isArray(data.rows)) {
+          rows = data.rows;
+        } else if (typeof data === 'object' && data !== null) {
+          rows = [data];
+        } else {
+          console.warn('⚠️ Unexpected data format:', data);
+          rows = [];
+        }
+        
+        if (rows.length === 0) {
+          console.warn('⚠️ No data received from API, using sample data');
+          addSampleData();
+        } else {
+          console.log('🔄 Processing', rows.length, 'transactions from database');
+          allTransactions = rows.map(row => {
+            const details = row.details || row.Details || '';
+            return {
+              id: row.id || row.ID || 0,
+              date: row.date || (row.created_at ? row.created_at.split('T')[0] : new Date().toISOString().split('T')[0]),
+              type: row.type || row.Type || 'Unknown',
+              category: row.category || row.Category || 'General',
+              donor: row.donor || row.Donor || row.organizer || row.Organizer || 'Anonymous',
+              payment: row.payment || row.Payment || row.payment_method || 'Cash',
+              amount: Number(row.amount || row.Amount || 0),
+              details: details,
+              created_at: row.created_at || row.CreatedAt || new Date().toISOString(),
+              fundsType: extractFundsType(details),
+              itemName: extractItemName(details)
+            };
+          });
+          console.log('✅ Processed', allTransactions.length, 'transactions');
+        }
+        
+        allTransactions.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+        dataLoaded = true;
+        
+        recordCount.textContent = `✅ Loaded ${allTransactions.length} records from database`;
+        console.log('📊 Generating report with', allTransactions.length, 'transactions');
+        generateReport();
+      } catch (error) {
+        console.error('❌ Error loading transactions:', error);
+        addSampleData();
+        dataLoaded = true;
+        generateReport();
+        recordCount.textContent = '⚠️ Using sample data - API error: ' + error.message;
+      } finally {
+        if (showLoadingIndicator) showLoading(false);
+      }
+    }
+
+    function addSampleData() {
+      console.log('📝 Using sample data');
+      const today = new Date();
+      const sampleData = [
+        {
+          id: 1,
+          date: today.toISOString().split('T')[0],
+          type: 'Donation',
+          category: 'Sadqah',
+          donor: 'Ali Raza',
+          payment: 'Cash',
+          amount: 15000,
+          details: 'Monthly Sadqah',
+          created_at: today.toISOString()
+        },
+        {
+          id: 2,
+          date: today.toISOString().split('T')[0],
+          type: 'Donation',
+          category: 'Khums',
+          donor: 'Fatima Zahra',
+          payment: 'Bank Transfer',
+          amount: 25000,
+          details: 'Annual Khums',
+          created_at: today.toISOString()
+        },
+        {
+          id: 3,
+          date: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 2).toISOString().split('T')[0],
+          type: 'Asset Donation',
+          category: 'Sadqah',
+          donor: 'Hassan Abbas',
+          payment: 'Rice (20 unit(s))',
+          amount: 50000,
+          details: '📞 03001234567 · Lahore · Rice (20 unit(s)) · Sadqah · 20 unit(s) · Type: Giving Item · Item: Rice · Est. value: PKR 50,000',
+          created_at: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 2).toISOString()
+        },
+        {
+          id: 4,
+          date: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 5).toISOString().split('T')[0],
+          type: 'Asset Donation',
+          category: 'Niyaz',
+          donor: 'Zainab Ali',
+          payment: 'Cash',
+          amount: 7500,
+          details: '📞 03009876543 · Karachi · Cash · Niyaz · 10 unit(s) · Type: Money to Buy · Item: Food packages · Est. value: PKR 7,500',
+          created_at: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 5).toISOString()
+        },
+        {
+          id: 5,
+          date: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 7).toISOString().split('T')[0],
+          type: 'Event',
+          category: 'Jashan',
+          donor: 'Muhammad Baqir',
+          payment: 'Cash',
+          amount: 30000,
+          details: 'Jashn-e-Wiladat · Speaker: Maulana ABC',
+          created_at: new Date(today.getFullYear(), today.getMonth(), today.getDate() - 7).toISOString()
+        }
+      ];
+      
+      allTransactions = sampleData.map(row => {
+        const details = row.details || '';
+        return {
+          id: row.id || 0,
+          date: row.date || new Date().toISOString().split('T')[0],
+          type: row.type || 'Unknown',
+          category: row.category || 'General',
+          donor: row.donor || 'Anonymous',
+          payment: row.payment || 'Cash',
+          amount: Number(row.amount || 0),
+          details: details,
+          created_at: row.created_at || new Date().toISOString(),
+          fundsType: extractFundsType(details),
+          itemName: extractItemName(details)
+        };
+      });
+      console.log('✅ Sample data loaded:', allTransactions.length, 'items');
+    }
+
+    function showLoading(show) {
+      loadingIndicator.classList.toggle('hidden', !show);
+    }
+
+    // ----- FIXED FILTER DATA -----
+    function filterData(data) {
+      console.log('🔍 Filtering data with current filters...');
+      let filtered = [...data];
+      
+      // Date filter
+      const range = dateRange.value;
+      const now = new Date();
+      let startDate = null;
+      let endDate = null;
+      
+      if (range === 'all') {
+        // Show all transactions - no date filter
+        console.log('📅 Showing all transactions (no date filter)');
+      } else if (range === 'custom') {
+        const from = dateFrom.value;
+        const to = dateTo.value;
+        if (from) startDate = new Date(from);
+        if (to) {
+          endDate = new Date(to);
+          endDate.setHours(23, 59, 59, 999);
+        }
+        console.log('📅 Custom range:', startDate, 'to', endDate);
+      } else {
+        // For other date ranges, set the start and end dates
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        switch(range) {
+          case 'today':
+            startDate = new Date(today);
+            endDate = new Date(today);
+            endDate.setHours(23, 59, 59, 999);
+            break;
+          case 'yesterday': {
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+            startDate = new Date(yesterday);
+            endDate = new Date(yesterday);
+            endDate.setHours(23, 59, 59, 999);
+            break;
+          }
+          case 'week': {
+            const weekStart = new Date(today);
+            weekStart.setDate(today.getDate() - today.getDay());
+            startDate = new Date(weekStart);
+            endDate = new Date(today);
+            endDate.setHours(23, 59, 59, 999);
+            break;
+          }
+          case 'month': {
+            const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+            startDate = new Date(monthStart);
+            endDate = new Date(today);
+            endDate.setHours(23, 59, 59, 999);
+            break;
+          }
+          case 'quarter': {
+            const quarterStart = new Date(today.getFullYear(), Math.floor(today.getMonth()/3)*3, 1);
+            startDate = new Date(quarterStart);
+            endDate = new Date(today);
+            endDate.setHours(23, 59, 59, 999);
+            break;
+          }
+          case 'year': {
+            const yearStart = new Date(today.getFullYear(), 0, 1);
+            startDate = new Date(yearStart);
+            endDate = new Date(today);
+            endDate.setHours(23, 59, 59, 999);
+            break;
+          }
+          default:
+            startDate = new Date(today.getFullYear(), today.getMonth(), 1);
+            endDate = new Date(today);
+            endDate.setHours(23, 59, 59, 999);
+        }
+        console.log('📅 Date range:', range, 'from', startDate, 'to', endDate);
+      }
+      
+      // Apply date filter if startDate and endDate are set
+      if (startDate && endDate) {
+        filtered = filtered.filter(item => {
+          const itemDate = new Date(item.created_at || item.date);
+          return itemDate >= startDate && itemDate <= endDate;
+        });
+        console.log('📅 After date filter:', filtered.length, 'transactions');
+      }
+      
+      // Type filter
+      const type = reportType.value;
+      if (type !== 'all') {
+        if (type === 'donation') {
+          filtered = filtered.filter(item => item.type === 'Donation');
+        } else if (type === 'asset_donation') {
+          filtered = filtered.filter(item => item.type === 'Asset Donation');
+        } else if (type === 'event') {
+          filtered = filtered.filter(item => item.type === 'Event');
+        } else {
+          filtered = filtered.filter(item => item.category === type);
+        }
+        console.log('📊 After type filter:', filtered.length, 'transactions');
+      }
+      
+      // Payment filter
+      const payment = paymentMethod.value;
+      if (payment !== 'all') {
+        filtered = filtered.filter(item => {
+          return item.payment && item.payment.toLowerCase().includes(payment.toLowerCase());
+        });
+        console.log('💳 After payment filter:', filtered.length, 'transactions');
+      }
+      
+      // Funds Type filter
+      const funds = fundsType.value;
+      if (funds !== 'all') {
+        filtered = filtered.filter(item => {
+          if (item.type === 'Asset Donation') {
+            return item.fundsType === funds;
+          }
+          return false;
+        });
+        console.log('🏷️ After funds type filter:', filtered.length, 'transactions');
+      }
+      
+      // Amount filter
+      const min = parseFloat(minAmount.value) || 0;
+      const max = parseFloat(maxAmount.value) || Infinity;
+      filtered = filtered.filter(item => item.amount >= min && item.amount <= max);
+      console.log('💰 After amount filter:', filtered.length, 'transactions');
+      
+      console.log('✅ Final filtered count:', filtered.length, 'transactions');
+      return filtered;
+    }
+
+    // ----- UPDATE TABLE -----
+    function updateTable(data) {
+      console.log('📊 Updating table with', data.length, 'transactions');
+      filteredData = data;
+      const total = filteredData.length;
+      const totalPages = Math.ceil(total / itemsPerPage);
+      
+      if (currentPage > totalPages) currentPage = totalPages || 1;
+      if (currentPage < 1) currentPage = 1;
+      
+      const start = (currentPage - 1) * itemsPerPage;
+      const end = Math.min(start + itemsPerPage, total);
+      const pageData = filteredData.slice(start, end);
+      
+      currentPageDisplay.textContent = currentPage;
+      totalPagesDisplay.textContent = totalPages || 1;
+      
+      if (pageData.length === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="8" class="text-center py-8 text-slate-400">
+              <i class="fas fa-inbox text-2xl block mb-2"></i>
+              No records found
+            </td>
+          </tr>
+        `;
+      } else {
+        tableBody.innerHTML = pageData.map(item => {
+          let typeClass = 'donation-badge';
+          if (item.type === 'Asset Donation') typeClass = 'asset-badge';
+          else if (item.type === 'Event') typeClass = 'event-badge';
+          
+          const displayPayment = item.payment || 'N/A';
+          const displayFundsType = item.type === 'Asset Donation' ? item.fundsType : '-';
+          
+          return `
+          <tr class="table-row border-b border-slate-100 hover:bg-emerald-50 transition">
+            <td class="py-3 px-4 text-slate-500">${item.id}</td>
+            <td class="py-3 px-4 text-slate-700">${item.date}</td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-1 rounded-full text-xs font-medium ${typeClass}">
+                ${item.type}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-slate-700">${item.category}</td>
+            <td class="py-3 px-4 text-slate-700 max-w-xs truncate" title="${item.donor}">${item.donor}</td>
+            <td class="py-3 px-4 text-slate-700 max-w-xs truncate" title="${displayPayment}">${displayPayment}</td>
+            <td class="py-3 px-4 text-slate-700">${displayFundsType}</td>
+            <td class="py-3 px-4 text-right font-medium text-emerald-700">₨ ${item.amount.toLocaleString()}</td>
+          </tr>
+        `}).join('');
+      }
+      
+      updateStats(data);
+      
+      showingStart.textContent = total > 0 ? start + 1 : 0;
+      showingEnd.textContent = end;
+      totalRecords.textContent = total;
+      recordCount.textContent = `Showing ${total} records`;
+      
+      prevPageBtn.disabled = currentPage === 1;
+      nextPageBtn.disabled = currentPage === totalPages || total === 0;
+    }
+
+    function updateStats(data) {
+      const totalAmt = data.reduce((sum, item) => sum + item.amount, 0);
+      const donations = data.filter(item => item.type === 'Donation').length;
+      const events = data.filter(item => item.type === 'Event').length;
+      const assetDonations = data.filter(item => item.type === 'Asset Donation').length;
+      
+      totalTransactions.textContent = data.length;
+      totalAmount.textContent = `₨ ${totalAmt.toLocaleString()}`;
+      totalDonations.textContent = donations;
+      totalEvents.textContent = events;
+      totalAssetDonations.textContent = assetDonations;
+    }
+
+    // ----- GENERATE REPORT -----
+    function generateReport() {
+      console.log('🔄 Generate Report button clicked or triggered');
+      if (!dataLoaded) {
+        console.warn('⚠️ Data not loaded yet');
+        recordCount.textContent = 'Loading data...';
+        return;
+      }
+      console.log('📊 All transactions:', allTransactions.length);
+      const filtered = filterData(allTransactions);
+      console.log('📊 Filtered transactions:', filtered.length);
+      currentPage = 1;
+      updateTable(filtered);
+    }
+
+    // ----- RESET FILTERS -----
+    function resetFilters() {
+      console.log('🔄 Resetting filters');
+      dateRange.value = 'all'; // Changed to 'all' to show all transactions
+      customRangeFields.classList.add('hidden');
+      const now = new Date();
+      const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+      dateFrom.value = firstDay.toISOString().split('T')[0];
+      dateTo.value = now.toISOString().split('T')[0];
+      reportType.value = 'all';
+      paymentMethod.value = 'all';
+      fundsType.value = 'all';
+      minAmount.value = '0';
+      maxAmount.value = '10000000';
+      generateReport();
+    }
+
+    // ----- EXPORT PDF -----
+    function exportPDF() {
+      console.log('📄 Export PDF clicked');
+      if (filteredData.length === 0) {
+        alert('No data to export. Please generate a report first.');
+        return;
+      }
+
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('landscape', 'mm', 'a4');
+        
+        doc.setFontSize(16);
+        doc.text('JQN Imambargah - Transaction Report', 14, 15);
+        
+        doc.setFontSize(10);
+        doc.text(`Generated: ${new Date().toLocaleString()}`, 14, 22);
+        doc.text(`Total Records: ${filteredData.length}`, 14, 28);
+        
+        const tableData = filteredData.map(item => [
+          item.id,
+          item.date,
+          item.type,
+          item.category,
+          item.donor,
+          item.payment || 'N/A',
+          item.type === 'Asset Donation' ? item.fundsType : '-',
+          `PKR ${item.amount.toLocaleString()}`
+        ]);
+        
+        doc.autoTable({
+          head: [['#', 'Date', 'Type', 'Category', 'Donor', 'Payment', 'Funds Type', 'Amount']],
+          body: tableData,
+          startY: 32,
+          styles: { fontSize: 7 },
+          headStyles: { fillColor: [6, 95, 70], textColor: [255, 255, 255] },
+          columnStyles: {
+            7: { halign: 'right' }
+          }
+        });
+        
+        const totalAmount = filteredData.reduce((sum, item) => sum + item.amount, 0);
+        doc.setFontSize(10);
+        doc.text(`Total Amount: PKR ${totalAmount.toLocaleString()}`, 14, doc.lastAutoTable.finalY + 10);
+        
+        doc.save('JQN_Transaction_Report.pdf');
+        console.log('✅ PDF exported successfully');
+      } catch (error) {
+        console.error('❌ PDF Export Error:', error);
+        alert('Error generating PDF: ' + error.message);
+      }
+    }
+
+    // ----- EXPORT EXCEL -----
+    function exportExcel() {
+      console.log('📊 Export Excel clicked');
+      if (filteredData.length === 0) {
+        alert('No data to export. Please generate a report first.');
+        return;
+      }
+
+      try {
+        const excelData = filteredData.map(item => ({
+          'ID': item.id,
+          'Date': item.date,
+          'Type': item.type,
+          'Category': item.category,
+          'Donor': item.donor,
+          'Payment': item.payment || 'N/A',
+          'Funds Type': item.type === 'Asset Donation' ? item.fundsType : '-',
+          'Amount (PKR)': item.amount,
+          'Details': item.details || ''
+        }));
+        
+        const ws = XLSX.utils.json_to_sheet(excelData);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Transactions');
+        
+        const colWidths = [
+          { wch: 8 },  // ID
+          { wch: 12 }, // Date
+          { wch: 15 }, // Type
+          { wch: 18 }, // Category
+          { wch: 25 }, // Donor
+          { wch: 25 }, // Payment
+          { wch: 18 }, // Funds Type
+          { wch: 15 }, // Amount
+          { wch: 40 }  // Details
+        ];
+        ws['!cols'] = colWidths;
+        
+        XLSX.writeFile(wb, 'JQN_Transaction_Report.xlsx');
+        console.log('✅ Excel exported successfully');
+      } catch (error) {
+        console.error('❌ Excel Export Error:', error);
+        alert('Error generating Excel: ' + error.message);
+      }
+    }
+
+    // ----- EVENT LISTENERS -----
+    generateBtn.addEventListener('click', function(e) {
+      console.log('🖱️ Generate button clicked');
+      generateReport();
+    });
+    
+    resetBtn.addEventListener('click', resetFilters);
+    exportPdfBtn.addEventListener('click', exportPDF);
+    exportExcelBtn.addEventListener('click', exportExcel);
+    refreshBtn.addEventListener('click', function() {
+      console.log('🔄 Refresh button clicked');
+      loadTransactions(true);
+    });
+    
+    prevPageBtn.addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        updateTable(filteredData);
+      }
+    });
+    
+    nextPageBtn.addEventListener('click', () => {
+      const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+      if (currentPage < totalPages) {
+        currentPage++;
+        updateTable(filteredData);
+      }
+    });
+
+    document.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          console.log('⌨️ Enter key pressed, generating report');
+          generateReport();
+        }
+      });
+    });
+
+    // ----- INITIALIZE -----
+    console.log('📋 Initializing reports page...');
+    const now = new Date();
+    const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
+    dateFrom.value = firstDay.toISOString().split('T')[0];
+    dateTo.value = now.toISOString().split('T')[0];
+    
+    // Set default to 'all' to show all transactions
+    dateRange.value = 'all';
+    
+    loadTransactions(true);
+  })();
+</script>
+
+</body>
+</html>

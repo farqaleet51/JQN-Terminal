@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
+  <title>JQN · Mosque POS</title>
+  <!-- Tailwind + Google Fonts (Inter) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 (free) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { background: #f1f5f9; }
+    .receipt-print { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      .receipt-print, .receipt-print * { visibility: visible; }
+      .receipt-print { 
+        display: block; 
+        position: fixed; 
+        left: 0; top: 0; 
+        width: 80mm; 
+        background: white;
+        padding: 0.5rem 0.25rem;
+        font-size: 12px;
+        box-shadow: none;
+      }
+      .receipt-print .receipt-inner { padding: 0.25rem; }
+      .no-print { display: none !important; }
+    }
+    .quick-btn {
+      transition: all 0.15s;
+      border: 1px solid transparent;
+    }
+    .quick-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 16px -6px rgba(0,0,0,0.1); }
+    .quick-btn.active { border-color: #065f46; background: #ecfdf5; }
+    .invoice-line { display: flex; justify-content: space-between; padding: 0.2rem 0; border-bottom: 1px dashed #e2e8f0; }
+    .donation-type-toggle label {
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .donation-type-toggle input:checked + label {
+      background: #065f46;
+      color: white;
+      border-color: #065f46;
+    }
+    .donation-type-toggle input + label {
+      background: white;
+      color: #334155;
+      border: 1px solid #d1d5db;
+    }
+    .asset-input-group {
+      transition: all 0.3s ease;
+    }
+    .asset-input-group.hidden {
+      display: none;
+    }
+    .payment-methods {
+      transition: all 0.3s ease;
+    }
+    .payment-methods.disabled {
+      opacity: 0.5;
+      pointer-events: none;
+    }
+    .funds-type-radio label {
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .funds-type-radio input:checked + label {
+      background: #065f46;
+      color: white;
+      border-color: #065f46;
+    }
+    .funds-type-radio input + label {
+      background: white;
+      color: #334155;
+      border: 1px solid #d1d5db;
+    }
+  </style>
+</head>
+<body class="antialiased text-slate-700">
+
+<div class="flex h-screen overflow-hidden">
+  <!-- ========== SIDEBAR ========== -->
+  <aside class="w-20 bg-white shadow-lg flex flex-col items-center py-6 space-y-8 border-r border-slate-200/60 no-print">
+    <div class="text-emerald-700 text-2xl font-bold tracking-tight">JQN</div>
+    <nav class="flex flex-col items-center space-y-6 text-slate-400">
+      <a href="dashboard.html" class="hover:text-slate-600 text-center"><i class="fas fa-chart-pie text-2xl"></i><span class="block text-[11px] font-medium mt-1">Dashboard</span></a>
+      <a href="Index.html" class="text-emerald-700 bg-emerald-50 p-2 rounded-xl text-center"><i class="fas fa-hand-holding-heart text-2xl"></i><span class="block text-[11px] font-medium mt-1 text-emerald-800">Donation</span></a>
+      <a href="Events.html" class="hover:text-slate-600 text-center"><i class="fas fa-calendar-alt text-2xl"></i><span class="block text-[11px] font-medium mt-1">Events</span></a>
+      <a href="reprots.html" class="hover:text-slate-600 text-center"><i class="fas fa-chart-bar text-2xl"></i><span class="block text-[11px] font-medium mt-1">Reports</span></a>
+    </nav>
+    <div class="mt-auto text-slate-300 text-xs"><i class="fas fa-cog"></i></div>
+  </aside>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <div class="flex-1 flex flex-col overflow-y-auto">
+    <!-- TOP BAR -->
+    <header class="bg-white/80 backdrop-blur-sm border-b border-slate-200/60 px-8 py-3 flex justify-between items-center no-print">
+      <div>
+        <h1 class="text-xl font-semibold text-slate-800">JQN · <span class="text-emerald-700">Terminal</span></h1>
+        <p class="text-xs text-slate-400">Imambargah · Shia Mosque</p>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="text-sm text-slate-500 bg-slate-100 px-3 py-1 rounded-full"><i class="far fa-calendar-alt mr-2"></i><span id="currentDateTime"></span></span>
+      </div>
+    </header>
+
+    <!-- TWO-COLUMN LAYOUT -->
+    <div class="flex flex-1 overflow-y-auto p-6 gap-6">
+      <!-- LEFT COLUMN -->
+      <div class="flex-1 space-y-6">
+
+        <!-- ====== MODULE A: DONATION TERMINAL ====== -->
+        <div id="donationPanel" class="bg-white rounded-2xl shadow-sm border border-slate-200/60 p-6 space-y-5">
+          <h2 class="text-lg font-semibold text-slate-800 flex items-center gap-2"><i class="fas fa-hand-holding-heart text-emerald-600"></i> Donation Terminal</h2>
+          
+          <!-- Quick buttons -->
+          <div class="grid grid-cols-3 gap-2">
+            <button class="quick-btn bg-emerald-50 text-emerald-800 py-3 rounded-xl font-medium text-sm hover:bg-emerald-100 active:border-emerald-600" data-amount="100" data-label="Sadqah">Sadqah</button>
+            <button class="quick-btn bg-amber-50 text-amber-800 py-3 rounded-xl font-medium text-sm hover:bg-amber-100" data-amount="250" data-label="Khums">Khums</button>
+            <button class="quick-btn bg-rose-50 text-rose-800 py-3 rounded-xl font-medium text-sm hover:bg-rose-100" data-amount="50" data-label="Niyaz">Zakrat</button>
+            <button class="quick-btn bg-indigo-50 text-indigo-800 py-3 rounded-xl font-medium text-sm hover:bg-indigo-100" data-amount="300" data-label="Imambargah">Imambargah Fund</button>
+            <button class="quick-btn bg-slate-100 text-slate-700 py-3 rounded-xl font-medium text-sm hover:bg-slate-200 col-span-1" data-amount="0" data-label="General">General</button>
+          </div>
+
+          <!-- Donation Type Toggle: Amount or Asset -->
+          <div class="donation-type-toggle flex gap-4">
+            <input type="radio" name="donationType" id="amountType" value="amount" checked class="hidden">
+            <label for="amountType" class="px-6 py-2 rounded-xl border text-sm font-medium cursor-pointer">Amount (PKR)</label>
+            <input type="radio" name="donationType" id="assetType" value="asset" class="hidden">
+            <label for="assetType" class="px-6 py-2 rounded-xl border text-sm font-medium cursor-pointer">Asset/Item</label>
+          </div>
+
+          <!-- Amount Input (shown by default) -->
+          <div id="amountInputGroup" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-600">Amount (PKR)</label>
+              <input type="number" id="donationAmount" value="100" class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+            </div>
+          </div>
+
+          <!-- Asset Input (hidden by default) -->
+          <div id="assetInputGroup" class="asset-input-group hidden space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium text-slate-600">Item/Asset Name</label>
+                <input type="text" id="assetName" placeholder="e.g. Rice, Blankets, Furniture" class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-slate-600">Quantity</label>
+                <input type="number" id="assetQuantity" value="1" min="1" class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+              </div>
+            </div>
+            
+            <!-- Funds given for - distinguishes between giving item or money to buy item -->
+            <div>
+              <label class="block text-sm font-medium text-slate-600 mb-2">Funds given for <span class="text-red-500">*</span></label>
+              <div class="funds-type-radio flex gap-4">
+                <input type="radio" name="fundsType" id="givingItem" value="giving_item" checked class="hidden">
+                <label for="givingItem" class="px-4 py-2 rounded-xl border text-sm font-medium cursor-pointer">Giving the Item</label>
+                <input type="radio" name="fundsType" id="moneyToBuy" value="money_to_buy" class="hidden">
+                <label for="moneyToBuy" class="px-4 py-2 rounded-xl border text-sm font-medium cursor-pointer">Money to Buy Item</label>
+              </div>
+              <p id="fundsTypeNote" class="text-xs text-slate-400 mt-1">Selecting "Giving the Item" means donor is providing physical items. "Money to Buy Item" means donor is giving cash to purchase items.</p>
+            </div>
+
+            <!-- Item Name for Purchase (shown when Money to Buy is selected) -->
+            <div id="purchaseItemGroup" class="hidden">
+              <label class="block text-sm font-medium text-slate-600">Item to be Purchased</label>
+              <input type="text" id="purchaseItemName" placeholder="e.g. Food packages, Medicine, School supplies" class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-600">Estimated Value (PKR) <span class="text-xs text-slate-400">(optional)</span></label>
+              <input type="number" id="assetValue" placeholder="Enter estimated value" class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+            </div>
+          </div>
+
+          <!-- Donor Details -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium text-slate-600">Donor Name</label>
+              <input type="text" id="donorName" placeholder="e.g. Syed Raza" class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-slate-600">Phone</label>
+              <input type="text" id="donorPhone" placeholder="+92 300 1234567" class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-sm font-medium text-slate-600">Address (City, Area, House No.)</label>
+              <input type="text" id="donorAddress" placeholder="Karachi, Gulshan, H-23" class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+            </div>
+          </div>
+
+          <!-- Payment method - dynamically shown/hidden based on funds type -->
+          <div class="payment-methods" id="paymentMethodContainer">
+            <label class="block text-sm font-medium text-slate-600 mb-2">Payment Method</label>
+            <div class="flex gap-6" id="paymentOptions">
+              <label class="flex items-center gap-2 text-sm">
+                <input type="radio" name="payment" value="Cash" checked class="accent-emerald-600"> Cash
+              </label>
+              <label class="flex items-center gap-2 text-sm" id="bankTransferLabel">
+                <input type="radio" name="payment" value="Bank Transfer" class="accent-emerald-600"> Bank Transfer
+              </label>
+            </div>
+            <p id="paymentNote" class="text-xs text-slate-400 mt-1">Cash only for asset donations (Giving the Item)</p>
+          </div>
+
+          <button id="addDonationBtn" class="mt-2 bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition shadow-sm flex items-center gap-2"><i class="fas fa-plus-circle"></i> Add Donation</button>
+        </div>
+      </div>
+
+      <!-- ========== RIGHT COLUMN: INVOICE PREVIEW ========== -->
+      <aside class="w-80 flex-shrink-0 no-print">
+        <div class="sticky top-6 bg-white rounded-2xl shadow-lg border border-slate-200/60 p-5 space-y-4">
+          <h3 class="font-semibold text-slate-700 flex items-center gap-2"><i class="fas fa-receipt text-emerald-600"></i> Current Transaction</h3>
+          <div id="invoiceItems" class="space-y-1 text-sm max-h-64 overflow-y-auto">
+            <div class="text-slate-400 text-xs">No items added yet.</div>
+          </div>
+          <div class="border-t border-slate-200 pt-3">
+            <div class="flex justify-between font-medium"><span>Total</span><span id="invoiceTotal" class="text-emerald-700">₨ 0.00</span></div>
+          </div>
+          <button id="printReceiptBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-semibold shadow-md transition flex items-center justify-center gap-2"><i class="fas fa-print"></i> Print Receipt & Finalize</button>
+          <p class="text-[10px] text-slate-400 text-center">thermal 80mm · receipt auto-format</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- ====== RECEIPT PRINT TEMPLATE ====== -->
+<div class="receipt-print" id="receiptTemplate">
+  <div class="receipt-inner">
+    <div class="text-center border-b border-dashed pb-2">
+      <h2 class="text-lg font-bold text-emerald-800">JQN Imambargah</h2>
+      <p class="text-xs mt-1">Receipt #<span id="receiptNumber">001</span></p>
+      <p class="text-xs" id="receiptDate">2026-07-01 10:30</p>
+    </div>
+    <div id="receiptBody" class="py-2 space-y-0.5 text-xs">
+      <!-- dynamically filled -->
+    </div>
+    <div class="border-t border-dashed pt-2 flex justify-between font-bold text-sm">
+      <span>TOTAL</span><span id="receiptTotal">₨ 0.00</span>
+    </div>
+    <div class="text-center text-[10px] text-slate-500 mt-2">جزاك اللهُ خيراً · Thank you</div>
+  </div>
+</div>
+
+<!-- ====== JAVASCRIPT ====== -->
+<script>
+  (function() {
+    // DOM refs
+    const invoiceItems = document.getElementById('invoiceItems');
+    const invoiceTotal = document.getElementById('invoiceTotal');
+    const printBtn = document.getElementById('printReceiptBtn');
+
+    // Donation form
+    const donationAmount = document.getElementById('donationAmount');
+    const assetName = document.getElementById('assetName');
+    const assetQuantity = document.getElementById('assetQuantity');
+    const assetValue = document.getElementById('assetValue');
+    const purchaseItemName = document.getElementById('purchaseItemName');
+    const donorName = document.getElementById('donorName');
+    const donorPhone = document.getElementById('donorPhone');
+    const donorAddress = document.getElementById('donorAddress');
+    const addDonationBtn = document.getElementById('addDonationBtn');
+    const amountInputGroup = document.getElementById('amountInputGroup');
+    const assetInputGroup = document.getElementById('assetInputGroup');
+    const purchaseItemGroup = document.getElementById('purchaseItemGroup');
+    const paymentMethodContainer = document.getElementById('paymentMethodContainer');
+    const paymentNote = document.getElementById('paymentNote');
+    const paymentOptions = document.getElementById('paymentOptions');
+
+    // Donation type toggle
+    const amountTypeRadio = document.getElementById('amountType');
+    const assetTypeRadio = document.getElementById('assetType');
+
+    // Funds type radio
+    const givingItemRadio = document.getElementById('givingItem');
+    const moneyToBuyRadio = document.getElementById('moneyToBuy');
+
+    // Quick buttons
+    const quickBtns = document.querySelectorAll('.quick-btn');
+
+    // Data store
+    let invoiceData = [];
+
+    // Toggle donation type
+    amountTypeRadio.addEventListener('change', function() {
+      if (this.checked) {
+        amountInputGroup.classList.remove('hidden');
+        assetInputGroup.classList.add('hidden');
+        // Show payment methods for amount donations
+        paymentMethodContainer.style.display = 'block';
+        paymentOptions.classList.remove('opacity-50', 'pointer-events-none');
+        paymentNote.classList.add('hidden');
+        document.querySelectorAll('input[name="payment"]').forEach(el => el.disabled = false);
+      }
+    });
+
+    assetTypeRadio.addEventListener('change', function() {
+      if (this.checked) {
+        amountInputGroup.classList.add('hidden');
+        assetInputGroup.classList.remove('hidden');
+        // Default to "Giving the Item" when asset type is selected
+        givingItemRadio.checked = true;
+        purchaseItemGroup.classList.add('hidden');
+        // Update payment methods based on funds type
+        updatePaymentMethods();
+      }
+    });
+
+    // Toggle purchase item field based on funds type
+    givingItemRadio.addEventListener('change', function() {
+      if (this.checked) {
+        purchaseItemGroup.classList.add('hidden');
+        updatePaymentMethods();
+      }
+    });
+
+    moneyToBuyRadio.addEventListener('change', function() {
+      if (this.checked) {
+        purchaseItemGroup.classList.remove('hidden');
+        updatePaymentMethods();
+      }
+    });
+
+    // Update payment methods based on funds type
+    function updatePaymentMethods() {
+      const isGivingItem = givingItemRadio.checked;
+      const isAssetSelected = assetTypeRadio.checked;
+      
+      if (isAssetSelected && isGivingItem) {
+        // Giving the Item: Hide payment methods entirely (no cash involved)
+        paymentMethodContainer.style.display = 'none';
+      } else {
+        // Money to Buy Item or Amount: Show payment methods
+        paymentMethodContainer.style.display = 'block';
+        paymentOptions.classList.remove('opacity-50', 'pointer-events-none');
+        paymentNote.classList.add('hidden');
+        document.querySelectorAll('input[name="payment"]').forEach(el => el.disabled = false);
+      }
+    }
+
+    // helpers
+    function formatCurrency(amount) {
+      return '₨ ' + Number(amount).toFixed(2);
+    }
+
+    function updateInvoiceUI() {
+      if (invoiceData.length === 0) {
+        invoiceItems.innerHTML = '<div class="text-slate-400 text-xs">No items added yet.</div>';
+        invoiceTotal.textContent = '₨ 0.00';
+        return;
+      }
+      let html = '';
+      let total = 0;
+      invoiceData.forEach((item) => {
+        const amt = Number(item.amount) || 0;
+        total += amt;
+        html += `<div class="invoice-line text-xs"><span>${item.label}</span><span>${formatCurrency(amt)}</span></div>`;
+        if (item.details) {
+          html += `<div class="text-[10px] text-slate-400 pl-2 -mt-0.5">${item.details}</div>`;
+        }
+      });
+      invoiceItems.innerHTML = html;
+      invoiceTotal.textContent = formatCurrency(total);
+    }
+
+    async function addDonationItem() {
+      const name = donorName.value.trim() || 'Anonymous';
+      const phone = donorPhone.value.trim() || '-';
+      const address = donorAddress.value.trim() || '-';
+      const category = document.querySelector('.quick-btn.active')?.dataset?.label || 'General';
+      
+      let amount = 0;
+      let details = '';
+      let label = '';
+      let paymentMethod = '';
+
+      // Check if it's an amount or asset donation
+      if (amountTypeRadio.checked) {
+        // Amount donation
+        amount = parseFloat(donationAmount.value) || 0;
+        if (amount <= 0) { alert('Please enter a valid donation amount.'); return; }
+        paymentMethod = document.querySelector('input[name="payment"]:checked')?.value || 'Cash';
+        label = `Donation · ${name}`;
+        details = `📞 ${phone} · ${address} · ${paymentMethod} · ${category}`;
+      } else {
+        // Asset donation
+        const asset = assetName.value.trim();
+        if (!asset) { alert('Please enter the item/asset name.'); return; }
+        
+        const qty = parseInt(assetQuantity.value) || 1;
+        const value = parseFloat(assetValue.value) || 0;
+        amount = value;
+        
+        // Determine if giving item or money to buy
+        const isGivingItem = givingItemRadio.checked;
+        const fundsType = isGivingItem ? 'Giving Item' : 'Money to Buy';
+        
+        // Get the item name (either the asset or the purchase item)
+        let itemName = asset;
+        if (!isGivingItem) {
+          const purchaseItem = purchaseItemName.value.trim();
+          if (!purchaseItem) { alert('Please enter the item to be purchased.'); return; }
+          itemName = purchaseItem;
+          // For Money to Buy, get the payment method
+          paymentMethod = document.querySelector('input[name="payment"]:checked')?.value || 'Cash';
+        } else {
+          // For Giving Item, payment method is the item itself
+          paymentMethod = `${asset} (${qty} unit(s))`;
+        }
+        
+        label = `${isGivingItem ? 'Asset' : 'Funds'}: ${itemName} (x${qty}) · ${name}`;
+        details = `📞 ${phone} · ${address} · ${paymentMethod} · ${category} · ${qty} unit(s)`;
+        details += ` · Type: ${fundsType} · Item: ${itemName}`;
+        if (value > 0) {
+          details += ` · Est. value: PKR ${value.toLocaleString()}`;
+        }
+      }
+
+      try {
+        const response = await fetch('/api/transactions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: amountTypeRadio.checked ? 'Donation' : 'Asset Donation',
+            category: category,
+            donor: name,
+            payment: paymentMethod,
+            amount: amount,
+            details: details
+          })
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.error || 'Failed to save donation');
+        }
+
+        invoiceData.push({
+          type: 'donation',
+          label: label,
+          amount: amount,
+          details: details
+        });
+        updateInvoiceUI();
+        alert('Donation saved to the database.');
+
+        // Reset form
+        if (amountTypeRadio.checked) {
+          donationAmount.value = '0';
+        } else {
+          assetName.value = '';
+          assetQuantity.value = '1';
+          assetValue.value = '';
+          purchaseItemName.value = '';
+          givingItemRadio.checked = true;
+          purchaseItemGroup.classList.add('hidden');
+          // Reset payment methods
+          updatePaymentMethods();
+        }
+        donorName.value = '';
+        donorPhone.value = '';
+        donorAddress.value = '';
+
+      } catch (error) {
+        console.error(error);
+        alert(error.message || 'Could not save donation.');
+      }
+    }
+
+    // Quick amount buttons
+    quickBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const val = this.getAttribute('data-amount');
+        if (val !== null && amountTypeRadio.checked) {
+          donationAmount.value = val;
+        }
+        quickBtns.forEach(b => b.classList.remove('active', 'border-emerald-600'));
+        this.classList.add('active', 'border-emerald-600');
+      });
+    });
+
+    // Add button
+    addDonationBtn.addEventListener('click', addDonationItem);
+
+    // Print Receipt
+    printBtn.addEventListener('click', function() {
+      if (invoiceData.length === 0) { alert('No items to print.'); return; }
+      const receiptBody = document.getElementById('receiptBody');
+      const receiptTotal = document.getElementById('receiptTotal');
+      const receiptNumber = document.getElementById('receiptNumber');
+      const receiptDate = document.getElementById('receiptDate');
+      
+      receiptNumber.textContent = '#' + String(Date.now()).slice(-6);
+      receiptDate.textContent = new Date().toLocaleString('en-US', { hour12: true });
+      
+      let bodyHtml = '';
+      let total = 0;
+      invoiceData.forEach(item => {
+        const amt = Number(item.amount) || 0;
+        total += amt;
+        bodyHtml += `<div class="invoice-line text-xs"><span>${item.label}</span><span>${formatCurrency(amt)}</span></div>`;
+        if (item.details) {
+          bodyHtml += `<div class="text-[10px] text-slate-500 pl-1 -mt-0.5">${item.details}</div>`;
+        }
+      });
+      receiptBody.innerHTML = bodyHtml;
+      receiptTotal.textContent = formatCurrency(total);
+      
+      setTimeout(() => {
+        window.print();
+      }, 100);
+    });
+
+    // Clock
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('currentDateTime').textContent = now.toLocaleString('en-US', { 
+        month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' 
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    // init invoice
+    updateInvoiceUI();
+
+    // Set default quick button
+    document.querySelector('.quick-btn')?.classList.add('active', 'border-emerald-600');
+    
+    // Initialize payment methods
+    updatePaymentMethods();
+  })();
+</script>
+
+</body>
+</html>
