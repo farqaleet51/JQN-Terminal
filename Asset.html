@@ -1,0 +1,2142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JQN · Asset Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        /* ─── RESET & THEME ─── */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        :root {
+            --bg-page: #f4f6fa;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f0f2f6;
+            --bg-switch: #d0d7e0;
+            --bg-switch-active: #2d7aff;
+            --text-primary: #1a2639;
+            --text-secondary: #3d4a5c;
+            --text-muted: #6b7a8f;
+            --border-light: #dce2ec;
+            --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.06);
+            --shadow-switch: 0 2px 6px rgba(0, 0, 0, 0.08);
+            --icon-color: #2d7aff;
+            --accent-soft: #e9edf5;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+            --sidebar-bg: #ffffff;
+            --sidebar-border: #dce2ec;
+            --sidebar-text: #64748b;
+            --sidebar-hover: #1e293b;
+            --sidebar-active-bg: #ecfdf3;
+            --sidebar-active-text: #047857;
+            --sidebar-icon: #94a3b8;
+            --modal-bg: rgba(0, 0, 0, 0.45);
+            --modal-card: #ffffff;
+            --danger: #e53e3e;
+            --danger-hover: #c53030;
+            --success: #38a169;
+            --success-hover: #2f855a;
+            --input-bg: #f7fafc;
+            --toast-bg: #e53e3e;
+            --toast-text: #ffffff;
+            --table-stripe: #f8fafc;
+            --table-hover: #edf2f7;
+            --badge-bg: #e9edf5;
+        }
+        body.dark {
+            --bg-page: #12161f;
+            --bg-card: #1e2533;
+            --bg-card-hover: #2a3244;
+            --bg-switch: #3a4359;
+            --bg-switch-active: #4b7aff;
+            --text-primary: #eef2f9;
+            --text-secondary: #bdc7dc;
+            --text-muted: #8693aa;
+            --border-light: #2e374a;
+            --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.5);
+            --shadow-switch: 0 2px 8px rgba(0, 0, 0, 0.6);
+            --icon-color: #7b9cff;
+            --accent-soft: #252f41;
+            --sidebar-bg: #1e2533;
+            --sidebar-border: #2e374a;
+            --sidebar-text: #9aa4bc;
+            --sidebar-hover: #eef2f9;
+            --sidebar-active-bg: #1e2a3a;
+            --sidebar-active-text: #7b9cff;
+            --sidebar-icon: #6b7f9e;
+            --modal-bg: rgba(0, 0, 0, 0.7);
+            --modal-card: #1e2533;
+            --danger: #fc8181;
+            --danger-hover: #f56565;
+            --success: #68d391;
+            --success-hover: #48bb78;
+            --input-bg: #2a3244;
+            --toast-bg: #fc8181;
+            --toast-text: #1a1a1a;
+            --table-stripe: #1a212e;
+            --table-hover: #252f41;
+            --badge-bg: #2a3244;
+        }
+        body {
+            background: var(--bg-page);
+            min-height: 100vh;
+            display: flex;
+            align-items: stretch;
+            margin: 0;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        /* ─── SIDEBAR ─── */
+        .sidebar {
+            width: 80px;
+            background: var(--sidebar-bg);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem 0;
+            border-right: 1px solid var(--sidebar-border);
+            flex-shrink: 0;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .sidebar .brand {
+            color: var(--sidebar-active-text);
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.2rem;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .sidebar nav {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            flex: 1;
+        }
+        .sidebar nav a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--sidebar-text);
+            font-size: 0.8rem;
+            padding: 0.4rem 0.2rem;
+            border-radius: 12px;
+            width: 100%;
+            text-align: center;
+            transition: color 0.2s, background 0.2s;
+        }
+        .sidebar nav a i {
+            font-size: 1.6rem;
+            margin-bottom: 4px;
+            color: var(--sidebar-icon);
+            transition: color 0.2s;
+        }
+        .sidebar nav a span {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+        .sidebar nav a:hover {
+            color: var(--sidebar-hover);
+        }
+        .sidebar nav a:hover i {
+            color: var(--sidebar-hover);
+        }
+        .sidebar nav a.active {
+            color: var(--sidebar-active-text);
+            background: var(--sidebar-active-bg);
+            padding: 0.4rem 0.6rem;
+            border-radius: 14px;
+        }
+        .sidebar nav a.active i {
+            color: var(--sidebar-active-text);
+        }
+
+        /* Language toggle in sidebar - redirects to settings */
+        .lang-toggle {
+            margin-top: auto;
+            padding-bottom: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+            cursor: pointer;
+            color: var(--sidebar-text);
+            font-size: 0.65rem;
+            transition: color 0.2s;
+            text-decoration: none;
+        }
+        .lang-toggle:hover {
+            color: var(--sidebar-hover);
+        }
+        .lang-toggle i {
+            font-size: 1.2rem;
+            color: var(--sidebar-icon);
+        }
+        .lang-toggle .lang-label {
+            font-size: 0.6rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ─── MAIN CONTENT ─── */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-page);
+            overflow-y: auto;
+            transition: background 0.2s;
+        }
+        .top-bar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-light);
+            padding: 0.75rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .top-bar h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .top-bar h1 .emerald {
+            color: var(--icon-color);
+        }
+        .top-bar .sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        .top-bar .date-badge {
+            background: var(--accent-soft);
+            color: var(--text-secondary);
+            padding: 0.25rem 1rem;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            border: 1px solid var(--border-light);
+            transition: background 0.2s, color 0.2s, border-color 0.2s;
+        }
+        .top-bar .flex {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .refresh-small {
+            background: none;
+            border: none;
+            color: var(--icon-color);
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 0 4px;
+            transition: transform 0.3s;
+        }
+        .refresh-small:hover {
+            transform: rotate(180deg);
+        }
+
+        /* ─── DASHBOARD CONTENT ─── */
+        .dashboard-wrap {
+            max-width: 2000px;
+            width: min(100%, 2000px);
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* ─── CARDS GRID ─── */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+        .dash-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 1.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: var(--shadow-card);
+            position: relative;
+            overflow: hidden;
+        }
+        .dash-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--icon-color);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.08);
+        }
+        .dash-card .icon {
+            font-size: 2.4rem;
+            color: var(--icon-color);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        .dash-card .label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: block;
+        }
+        .dash-card .desc {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+        .dash-card .badge-count {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            background: var(--icon-color);
+            color: #fff;
+            font-size: 0.6rem;
+            font-weight: 700;
+            padding: 0.15rem 0.6rem;
+            border-radius: 20px;
+            min-width: 22px;
+        }
+        .dash-card .badge-count.zero {
+            background: var(--text-muted);
+        }
+
+        /* ─── SEARCH BAR ─── */
+        .search-bar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+        }
+        .search-bar-wrap .search-input-wrapper {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+        .search-bar-wrap .search-input-wrapper i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .search-bar-wrap .search-input-wrapper input {
+            width: 100%;
+            padding: 0.6rem 0.9rem 0.6rem 2.5rem;
+            border: 1px solid var(--border-light);
+            border-radius: 40px;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .search-bar-wrap .search-input-wrapper input:focus {
+            border-color: var(--icon-color);
+            box-shadow: 0 0 0 3px rgba(45, 122, 255, 0.12);
+        }
+        .search-bar-wrap .search-input-wrapper input::placeholder {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+        .search-bar-wrap .search-clear-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.3rem 0.6rem;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+        .search-bar-wrap .search-clear-btn:hover {
+            color: var(--text-primary);
+        }
+        .search-bar-wrap .search-count {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            background: var(--accent-soft);
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            border: 1px solid var(--border-light);
+        }
+
+        /* ─── TABLE SECTION ─── */
+        .table-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem 1.2rem 2rem;
+            box-shadow: var(--shadow-card);
+            overflow-x: auto;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1.2rem;
+        }
+        .table-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .table-header h3 i {
+            color: var(--icon-color);
+            margin-right: 8px;
+        }
+        .table-header .count-badge {
+            background: var(--accent-soft);
+            padding: 0.2rem 0.9rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-light);
+        }
+        .table-wrap {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 700px;
+        }
+        thead {
+            background: var(--accent-soft);
+            border-bottom: 2px solid var(--border-light);
+        }
+        th {
+            text-align: left;
+            padding: 0.7rem 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            white-space: nowrap;
+        }
+        td {
+            padding: 0.65rem 0.8rem;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-primary);
+            vertical-align: middle;
+        }
+        tbody tr {
+            transition: background 0.15s;
+        }
+        tbody tr:nth-child(even) {
+            background: var(--table-stripe);
+        }
+        tbody tr:hover {
+            background: var(--table-hover);
+        }
+        .empty-table {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 2.5rem 0;
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        /* status badges */
+        .status-badge {
+            display: inline-block;
+            padding: 0.1rem 0.6rem;
+            border-radius: 30px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            text-transform: capitalize;
+        }
+        .status-badge.active {
+            background: #c6f6d5;
+            color: #276749;
+        }
+        .status-badge.inactive {
+            background: #fed7d7;
+            color: #9b2c2c;
+        }
+        .status-badge.maintenance {
+            background: #fefcbf;
+            color: #975a16;
+        }
+        .status-badge.loaned {
+            background: #bee3f8;
+            color: #2a69ac;
+        }
+        body.dark .status-badge.active {
+            background: #22543d;
+            color: #9ae6b4;
+        }
+        body.dark .status-badge.inactive {
+            background: #742a2a;
+            color: #feb2b2;
+        }
+        body.dark .status-badge.maintenance {
+            background: #744210;
+            color: #f6e05e;
+        }
+        body.dark .status-badge.loaned {
+            background: #2a4365;
+            color: #90cdf4;
+        }
+
+        /* ─── MODALS ─── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--modal-bg);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 1rem;
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.2s ease;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .modal-box {
+            background: var(--modal-card);
+            border-radius: var(--radius-lg);
+            max-width: 520px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem 2rem 1.8rem;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-light);
+            animation: slideUp 0.25s ease;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal-box .modal-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .modal-box .modal-title i {
+            color: var(--icon-color);
+        }
+        .modal-box .modal-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 1.2rem;
+        }
+        .modal-box .close-modal {
+            float: right;
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.2s;
+            line-height: 1;
+        }
+        .modal-box .close-modal:hover {
+            color: var(--danger);
+        }
+        .modal-box .form-group {
+            margin-bottom: 1rem;
+        }
+        .modal-box .form-group label {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-secondary);
+            margin-bottom: 0.2rem;
+            font-weight: 500;
+        }
+        .modal-box .form-group label .required {
+            color: var(--danger);
+            margin-left: 2px;
+        }
+        .modal-box .form-group input,
+        .modal-box .form-group select,
+        .modal-box .form-group textarea {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 0.5rem 0.9rem;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            transition: border-color 0.25s, box-shadow 0.25s;
+            outline: none;
+        }
+        .modal-box .form-group input:focus,
+        .modal-box .form-group select:focus,
+        .modal-box .form-group textarea:focus {
+            border-color: var(--icon-color);
+            box-shadow: 0 0 0 3px rgba(45, 122, 255, 0.12);
+        }
+        .modal-box .form-group textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+        .modal-box .form-group select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7a8f' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            padding-right: 2.5rem;
+            cursor: pointer;
+        }
+        .modal-box .form-group select option {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+        .modal-box .btn-row {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1.2rem;
+            flex-wrap: wrap;
+        }
+        .modal-box .btn-row .btn {
+            flex: 1;
+            min-width: 100px;
+            background: transparent;
+            border: 1px solid var(--border-light);
+            color: var(--text-secondary);
+            padding: 0.5rem 1.8rem;
+            border-radius: 40px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-weight: 500;
+            text-align: center;
+        }
+        .modal-box .btn-row .btn:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--icon-color);
+        }
+        .modal-box .btn-row .btn-primary {
+            background: var(--icon-color);
+            border-color: var(--icon-color);
+            color: #fff;
+        }
+        .modal-box .btn-row .btn-primary:hover {
+            background: var(--bg-switch-active);
+            border-color: var(--bg-switch-active);
+            color: #fff;
+        }
+        .modal-box .btn-row .btn-secondary {
+            background: transparent;
+            border-color: var(--border-light);
+            color: var(--text-secondary);
+        }
+        .modal-box .btn-row .btn-secondary:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-light);
+        }
+        .modal-box .msg {
+            font-size: 0.75rem;
+            padding: 0.4rem 0.9rem;
+            border-radius: 6px;
+            margin-top: 0.8rem;
+            display: none;
+            border-left: 3px solid transparent;
+        }
+        .modal-box .msg.show {
+            display: block;
+        }
+        .modal-box .msg.success {
+            color: var(--success);
+            border-left-color: var(--success);
+            background: rgba(56, 161, 105, 0.08);
+        }
+        .modal-box .msg.error {
+            color: var(--danger);
+            border-left-color: var(--danger);
+            background: rgba(229, 62, 62, 0.08);
+        }
+        .modal-box .msg.info {
+            color: var(--icon-color);
+            border-left-color: var(--icon-color);
+            background: rgba(45, 122, 255, 0.08);
+        }
+        body.dark .modal-box .msg.success {
+            background: rgba(104, 211, 145, 0.12);
+        }
+        body.dark .modal-box .msg.error {
+            background: rgba(252, 129, 129, 0.12);
+        }
+        body.dark .modal-box .msg.info {
+            background: rgba(123, 156, 255, 0.12);
+        }
+
+        /* ─── TOAST ─── */
+        .toast-error {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--toast-bg);
+            color: var(--toast-text);
+            padding: 0.8rem 1.4rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            z-index: 3000;
+            animation: slideUp 0.3s ease;
+            max-width: 400px;
+        }
+        .toast-error.hidden {
+            display: none;
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 860px) {
+            .sidebar { width: 68px; padding: 1rem 0; }
+            .sidebar .brand { font-size: 1.2rem; }
+            .sidebar nav a i { font-size: 1.3rem; }
+            .sidebar nav a span { font-size: 9px; }
+            .top-bar { padding: 0.5rem 1rem; flex-direction: column; align-items: stretch; }
+            .top-bar .flex { flex-wrap: wrap; justify-content: center; }
+            .dashboard-wrap { padding: 0 0.8rem; margin: 1rem auto; }
+            .cards-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
+            .modal-box { padding: 1.5rem 1.2rem; }
+            .table-section { padding: 1rem 0.8rem; }
+            table { font-size: 0.75rem; min-width: 500px; }
+            th, td { padding: 0.4rem 0.5rem; }
+            .lang-toggle .lang-label { font-size: 0.5rem; }
+        }
+        @media (max-width: 550px) {
+            .sidebar { width: 56px; }
+            .sidebar nav a i { font-size: 1.1rem; }
+            .sidebar nav a span { display: none; }
+            .cards-grid { grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+            .dash-card { padding: 1rem 0.6rem; }
+            .dash-card .icon { font-size: 1.8rem; }
+            .dash-card .label { font-size: 0.7rem; }
+            .dash-card .desc { font-size: 0.6rem; }
+            .modal-box { padding: 1rem 0.8rem; }
+            .modal-box .modal-title { font-size: 1rem; }
+            .top-bar h1 { font-size: 1rem; }
+            .table-section { padding: 0.6rem 0.4rem; }
+            table { font-size: 0.65rem; min-width: 400px; }
+            th, td { padding: 0.3rem 0.35rem; }
+            .status-badge { font-size: 0.55rem; padding: 0.05rem 0.4rem; }
+            .lang-toggle .lang-label { display: none; }
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+            background: var(--bg-page);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-light);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* ─── LOADING SPINNER ─── */
+        .spinner-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.3);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            backdrop-filter: blur(2px);
+        }
+        .spinner-overlay.show {
+            display: flex;
+        }
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--border-light);
+            border-top-color: var(--icon-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* custom: new asset input (hidden by default) */
+        .custom-asset-input {
+            display: none;
+            margin-top: 0.5rem;
+        }
+        .custom-asset-input.show {
+            display: block;
+        }
+        .serial-display {
+            background: var(--input-bg);
+            padding: 0.5rem 0.9rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            font-family: monospace;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            cursor: default;
+            display: inline-block;
+            width: 100%;
+        }
+        .serial-display i {
+            margin-right: 8px;
+            color: var(--icon-color);
+        }
+
+        /* history table styles */
+        .history-table-section {
+            margin-top: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem 1.2rem 2rem;
+            box-shadow: var(--shadow-card);
+            overflow-x: auto;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .history-table-section .table-header {
+            margin-bottom: 1.2rem;
+        }
+        .history-table-section h3 i {
+            color: var(--icon-color);
+            margin-right: 8px;
+        }
+        .history-badge {
+            display: inline-block;
+            padding: 0.1rem 0.6rem;
+            border-radius: 30px;
+            font-size: 0.6rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            text-transform: capitalize;
+        }
+        .history-badge.maintenance {
+            background: #fefcbf;
+            color: #975a16;
+        }
+        .history-badge.checkout {
+            background: #bee3f8;
+            color: #2a69ac;
+        }
+        .history-badge.return {
+            background: #c6f6d5;
+            color: #276749;
+        }
+        body.dark .history-badge.maintenance {
+            background: #744210;
+            color: #f6e05e;
+        }
+        body.dark .history-badge.checkout {
+            background: #2a4365;
+            color: #90cdf4;
+        }
+        body.dark .history-badge.return {
+            background: #22543d;
+            color: #9ae6b4;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ─── SPINNER ─── -->
+    <div class="spinner-overlay" id="spinnerOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- ─── SIDEBAR ─── -->
+    <aside class="sidebar no-print">
+        <div class="brand">JQN</div>
+        <nav id="sidebarNav">
+            <a href="Index.html"><i class="fas fa-chart-pie"></i><span data-i18n="navDashboard">Dashboard</span></a>
+            <a href="dashboard.html"><i class="fas fa-hand-holding-heart"></i><span data-i18n="navDonation">Donation</span></a>
+            <a href="Events.html"><i class="fas fa-calendar-alt"></i><span data-i18n="navEvents">Events</span></a>
+            <a href="reprots.html"><i class="fas fa-chart-bar"></i><span data-i18n="navReports">Reports</span></a>
+            <a href="Classroom.html"><i class="fas fa-users"></i><span data-i18n="navClassroom">Classroom</span></a>
+            <a href="JQNVolunteer.html"><i class="fas fa-hands-helping"></i><span data-i18n="navVolunteers">Volunteers</span></a>
+            <a href="Asset.html" class="active"><i class="fas fa-boxes"></i><span data-i18n="navAssets">Assets</span></a>
+            <a href="settings.html"><i class="fas fa-cog"></i><span data-i18n="navSettings">Settings</span></a>
+        </nav>
+    </aside>
+
+    <!-- ─── MAIN CONTENT ─── -->
+    <div class="main-content">
+
+        <!-- TOP BAR -->
+        <div class="top-bar no-print">
+            <div>
+                <h1><span data-i18n="headerPrefix">JQN · </span><span class="emerald" data-i18n="headerTitle">Asset Management</span></h1>
+                <div class="sub" data-i18n="headerSub">Inventory &amp; tracking · SQL connected</div>
+            </div>
+            <div class="flex">
+                <span class="date-badge"><i class="far fa-calendar-alt" style="margin-right:6px;"></i><span id="currentDateTime"></span></span>
+                <button id="refreshBtn" class="refresh-small" title="Refresh"><i class="fas fa-sync-alt"></i></button>
+            </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div class="dashboard-wrap">
+
+            <!-- 4 CARDS -->
+            <div class="cards-grid">
+                <div class="dash-card" data-modal="modalAsset">
+                    <span class="badge-count" id="assetCountBadge">0</span>
+                    <span class="icon"><i class="fas fa-plus-circle"></i></span>
+                    <span class="label" data-i18n="cardAddAsset">Add Asset</span>
+                    <span class="desc" data-i18n="cardAddAssetDesc">Register new equipment</span>
+                </div>
+                <div class="dash-card" data-modal="modalCategory">
+                    <span class="badge-count" id="categoryCountBadge">0</span>
+                    <span class="icon"><i class="fas fa-tags"></i></span>
+                    <span class="label" data-i18n="cardCategories">Categories</span>
+                    <span class="desc" data-i18n="cardCategoriesDesc">Manage asset categories</span>
+                </div>
+                <div class="dash-card" data-modal="modalMaintenance">
+                    <span class="badge-count" id="maintenanceCountBadge">0</span>
+                    <span class="icon"><i class="fas fa-tools"></i></span>
+                    <span class="label" data-i18n="cardMaintenance">Maintenance</span>
+                    <span class="desc" data-i18n="cardMaintenanceDesc">Schedule &amp; track</span>
+                </div>
+                <div class="dash-card" data-modal="modalLoan">
+                    <span class="badge-count" id="loanCountBadge">0</span>
+                    <span class="icon"><i class="fas fa-handshake"></i></span>
+                    <span class="label" data-i18n="cardLoans">Loans</span>
+                    <span class="desc" data-i18n="cardLoansDesc">Check out / return</span>
+                </div>
+            </div>
+
+            <!-- ASSETS TABLE -->
+            <div class="table-section">
+                <div class="table-header">
+                    <h3><i class="fas fa-table"></i> <span data-i18n="tableTitle">Asset Inventory</span></h3>
+                    <span class="count-badge" id="tableCount">0 <span data-i18n="assetsLabel">assets</span></span>
+                </div>
+
+                <!-- SEARCH BAR -->
+                <div class="search-bar-wrap">
+                    <div class="search-input-wrapper">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Search by name, serial, category, location..." />
+                    </div>
+                    <button id="clearSearchBtn" class="search-clear-btn" title="Clear search"><i class="fas fa-times-circle"></i></button>
+                    <span class="search-count" id="searchCount">0 <span data-i18n="resultsLabel">results</span></span>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-i18n="thAsset">Asset</th>
+                                <th data-i18n="thCategory">Category</th>
+                                <th data-i18n="thSerial">Serial #</th>
+                                <th data-i18n="thLocation">Location</th>
+                                <th data-i18n="thStatus">Status</th>
+                                <th data-i18n="thLastCheck">Last Check</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr><td colspan="6" class="empty-table" data-i18n="noAssets">‹ No assets registered yet ›</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- HISTORY TABLE (Maintenance & Loans) -->
+            <div class="history-table-section">
+                <div class="table-header">
+                    <h3><i class="fas fa-history"></i> <span data-i18n="historyTitle">Maintenance &amp; Loan History</span></h3>
+                    <span class="count-badge" id="historyCount">0 <span data-i18n="historyLabel">records</span></span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-i18n="thType">Type</th>
+                                <th data-i18n="thAsset">Asset</th>
+                                <th data-i18n="thDetails">Details</th>
+                                <th data-i18n="thDate">Date</th>
+                                <th data-i18n="thStatus">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyBody">
+                            <tr><td colspan="5" class="empty-table" data-i18n="noHistory">‹ No history records yet ›</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════ -->
+    <!-- MODALS -->
+    <!-- ════════════════════════════════════════════════════════════ -->
+
+    <!-- MODAL: Add Asset -->
+    <div class="modal-overlay" id="modalAsset">
+        <div class="modal-box">
+            <button class="close-modal" data-close="modalAsset">&times;</button>
+            <div class="modal-title"><i class="fas fa-plus-circle"></i> <span data-i18n="modalAssetTitle">Add Asset</span></div>
+            <div class="modal-sub" data-i18n="modalAssetSub">Register a new asset — choose from donated items or enter a custom name.</div>
+            <form id="formAsset">
+                <div class="form-group">
+                    <label data-i18n="labelAssetName">Asset Name <span class="required">*</span></label>
+                    <select id="aNameSelect" required>
+                        <option value="" data-i18n="optSelectDonated">— Select from donated items —</option>
+                        <option value="__custom__" data-i18n="optCustom">✏️ Enter custom name</option>
+                    </select>
+                    <div class="custom-asset-input" id="customAssetWrapper">
+                        <input type="text" id="aNameCustom" data-i18n-placeholder="customNamePlaceholder" placeholder="Type new asset name..." />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelSerial">Serial Number <span class="required">*</span></label>
+                    <div class="serial-display" id="serialDisplay"><i class="fas fa-barcode"></i> <span id="serialNumber">JQN-2026-0001</span></div>
+                    <input type="hidden" id="aSerial" value="JQN-2026-0001" />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelCategory">Category <span class="required">*</span></label>
+                    <select id="aCategory" required>
+                        <option value="" data-i18n="optSelectCategory">— Select category —</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelLocation">Location <span class="required">*</span></label>
+                    <input type="text" id="aLocation" data-i18n-placeholder="locationPlaceholder" placeholder="e.g. Lab A, shelf 3" required />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelStatus">Status <span class="required">*</span></label>
+                    <select id="aStatus" required>
+                        <option value="active" data-i18n="optActive">Active</option>
+                        <option value="inactive" data-i18n="optInactive">Inactive</option>
+                        <option value="maintenance" data-i18n="optMaintenance">Maintenance</option>
+                        <option value="loaned" data-i18n="optLoaned">Loaned</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelLastCheck">Last Check / Purchase Date</label>
+                    <input type="date" id="aDate" />
+                </div>
+                <div class="btn-row">
+                    <button type="submit" class="btn btn-primary" data-i18n="btnRegister">Register Asset</button>
+                    <button type="button" class="btn btn-secondary" data-close="modalAsset" data-i18n="btnCancel">Cancel</button>
+                </div>
+                <div id="msgAsset" class="msg"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Category -->
+    <div class="modal-overlay" id="modalCategory">
+        <div class="modal-box">
+            <button class="close-modal" data-close="modalCategory">&times;</button>
+            <div class="modal-title"><i class="fas fa-tags"></i> <span data-i18n="modalCategoryTitle">Manage Categories</span></div>
+            <div class="modal-sub" data-i18n="modalCategorySub">Add or view asset categories.</div>
+            <form id="formCategory">
+                <div class="form-group">
+                    <label data-i18n="labelCategoryName">Category Name <span class="required">*</span></label>
+                    <input type="text" id="cName" data-i18n-placeholder="categoryNamePlaceholder" placeholder="e.g. Computers, Furniture" required />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelCategoryDesc">Description</label>
+                    <textarea id="cDesc" data-i18n-placeholder="categoryDescPlaceholder" placeholder="Brief description"></textarea>
+                </div>
+                <div class="btn-row">
+                    <button type="submit" class="btn btn-primary" data-i18n="btnAddCategory">Add Category</button>
+                    <button type="button" class="btn btn-secondary" data-close="modalCategory" data-i18n="btnCancel">Cancel</button>
+                </div>
+                <div id="msgCategory" class="msg"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Maintenance -->
+    <div class="modal-overlay" id="modalMaintenance">
+        <div class="modal-box">
+            <button class="close-modal" data-close="modalMaintenance">&times;</button>
+            <div class="modal-title"><i class="fas fa-tools"></i> <span data-i18n="modalMaintenanceTitle">Maintenance Record</span></div>
+            <div class="modal-sub" data-i18n="modalMaintenanceSub">Schedule or log maintenance for an asset.</div>
+            <form id="formMaintenance">
+                <div class="form-group">
+                    <label data-i18n="labelAsset">Asset <span class="required">*</span></label>
+                    <select id="mAsset" required>
+                        <option value="" data-i18n="optSelectAsset">— Select asset —</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelMaintType">Maintenance Type <span class="required">*</span></label>
+                    <select id="mType" required>
+                        <option value="routine" data-i18n="optRoutine">Routine</option>
+                        <option value="repair" data-i18n="optRepair">Repair</option>
+                        <option value="inspection" data-i18n="optInspection">Inspection</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelDate">Date <span class="required">*</span></label>
+                    <input type="date" id="mDate" required />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelNotes">Notes</label>
+                    <textarea id="mNotes" data-i18n-placeholder="notesPlaceholder" placeholder="Additional details"></textarea>
+                </div>
+                <div class="btn-row">
+                    <button type="submit" class="btn btn-primary" data-i18n="btnLogMaintenance">Log Maintenance</button>
+                    <button type="button" class="btn btn-secondary" data-close="modalMaintenance" data-i18n="btnCancel">Cancel</button>
+                </div>
+                <div id="msgMaintenance" class="msg"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Loan -->
+    <div class="modal-overlay" id="modalLoan">
+        <div class="modal-box">
+            <button class="close-modal" data-close="modalLoan">&times;</button>
+            <div class="modal-title"><i class="fas fa-handshake"></i> <span data-i18n="modalLoanTitle">Loan / Checkout</span></div>
+            <div class="modal-sub" data-i18n="modalLoanSub">Check out or return an asset.</div>
+            <form id="formLoan">
+                <div class="form-group">
+                    <label data-i18n="labelAsset">Asset <span class="required">*</span></label>
+                    <select id="lAsset" required>
+                        <option value="" data-i18n="optSelectAsset">— Select asset —</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelBorrower">Borrower <span class="required">*</span></label>
+                    <input type="text" id="lBorrower" data-i18n-placeholder="borrowerPlaceholder" placeholder="Name or department" required />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelCheckoutDate">Checkout Date <span class="required">*</span></label>
+                    <input type="date" id="lDate" required />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelReturnDate">Return Date</label>
+                    <input type="date" id="lReturnDate" />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelAction">Action <span class="required">*</span></label>
+                    <select id="lAction" required>
+                        <option value="checkout" data-i18n="optCheckout">Checkout</option>
+                        <option value="return" data-i18n="optReturn">Return</option>
+                    </select>
+                </div>
+                <div class="btn-row">
+                    <button type="submit" class="btn btn-primary" data-i18n="btnSubmit">Submit</button>
+                    <button type="button" class="btn btn-secondary" data-close="modalLoan" data-i18n="btnCancel">Cancel</button>
+                </div>
+                <div id="msgLoan" class="msg"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ─── TOAST ─── -->
+    <div class="toast-error hidden" id="errorToast"></div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ─── I18N DICTIONARY ───
+            const i18n = {
+                en: {
+                    navDashboard: 'Dashboard',
+                    navDonation: 'Donation',
+                    navEvents: 'Events',
+                    navReports: 'Reports',
+                    navClassroom: 'Classroom',
+                    navVolunteers: 'Volunteers',
+                    navAssets: 'Assets',
+                    navSettings: 'Settings',
+                    headerPrefix: 'JQN · ',
+                    headerTitle: 'Asset Management',
+                    headerSub: 'Inventory & tracking · SQL connected',
+                    cardAddAsset: 'Add Asset',
+                    cardAddAssetDesc: 'Register new equipment',
+                    cardCategories: 'Categories',
+                    cardCategoriesDesc: 'Manage asset categories',
+                    cardMaintenance: 'Maintenance',
+                    cardMaintenanceDesc: 'Schedule & track',
+                    cardLoans: 'Loans',
+                    cardLoansDesc: 'Check out / return',
+                    tableTitle: 'Asset Inventory',
+                    assetsLabel: 'assets',
+                    searchPlaceholder: 'Search by name, serial, category, location...',
+                    resultsLabel: 'results',
+                    thAsset: 'Asset',
+                    thCategory: 'Category',
+                    thSerial: 'Serial #',
+                    thLocation: 'Location',
+                    thStatus: 'Status',
+                    thLastCheck: 'Last Check',
+                    noAssets: '‹ No assets registered yet ›',
+                    historyTitle: 'Maintenance & Loan History',
+                    historyLabel: 'records',
+                    thType: 'Type',
+                    thDetails: 'Details',
+                    thDate: 'Date',
+                    noHistory: '‹ No history records yet ›',
+                    modalAssetTitle: 'Add Asset',
+                    modalAssetSub: 'Register a new asset — choose from donated items or enter a custom name.',
+                    labelAssetName: 'Asset Name',
+                    optSelectDonated: '— Select from donated items —',
+                    optCustom: '✏️ Enter custom name',
+                    customNamePlaceholder: 'Type new asset name...',
+                    labelSerial: 'Serial Number',
+                    labelCategory: 'Category',
+                    optSelectCategory: '— Select category —',
+                    labelLocation: 'Location',
+                    locationPlaceholder: 'e.g. Lab A, shelf 3',
+                    labelStatus: 'Status',
+                    optActive: 'Active',
+                    optInactive: 'Inactive',
+                    optMaintenance: 'Maintenance',
+                    optLoaned: 'Loaned',
+                    labelLastCheck: 'Last Check / Purchase Date',
+                    btnRegister: 'Register Asset',
+                    btnCancel: 'Cancel',
+                    modalCategoryTitle: 'Manage Categories',
+                    modalCategorySub: 'Add or view asset categories.',
+                    labelCategoryName: 'Category Name',
+                    categoryNamePlaceholder: 'e.g. Computers, Furniture',
+                    labelCategoryDesc: 'Description',
+                    categoryDescPlaceholder: 'Brief description',
+                    btnAddCategory: 'Add Category',
+                    modalMaintenanceTitle: 'Maintenance Record',
+                    modalMaintenanceSub: 'Schedule or log maintenance for an asset.',
+                    labelAsset: 'Asset',
+                    optSelectAsset: '— Select asset —',
+                    labelMaintType: 'Maintenance Type',
+                    optRoutine: 'Routine',
+                    optRepair: 'Repair',
+                    optInspection: 'Inspection',
+                    labelDate: 'Date',
+                    labelNotes: 'Notes',
+                    notesPlaceholder: 'Additional details',
+                    btnLogMaintenance: 'Log Maintenance',
+                    modalLoanTitle: 'Loan / Checkout',
+                    modalLoanSub: 'Check out or return an asset.',
+                    labelBorrower: 'Borrower',
+                    borrowerPlaceholder: 'Name or department',
+                    labelCheckoutDate: 'Checkout Date',
+                    labelReturnDate: 'Return Date',
+                    labelAction: 'Action',
+                    optCheckout: 'Checkout',
+                    optReturn: 'Return',
+                    btnSubmit: 'Submit',
+                    msgAllRequired: 'All required fields must be filled.',
+                    msgCustomName: 'Please enter a custom asset name.',
+                    msgSelectName: 'Please select or enter an asset name.',
+                    msgCategoryLocation: 'Category and location are required.',
+                    msgAssetRegistered: '✓ "{name}" registered successfully!',
+                    msgCategoryAdded: '✓ Category "{name}" added!',
+                    msgMaintenanceLogged: '✓ Maintenance logged for {name}',
+                    msgLoanRecorded: '✓ {action} recorded for {name}',
+                    msgAssetRequired: 'Asset and date are required.',
+                    msgLoanRequired: 'Asset, borrower, and date are required.',
+                    toastRegistered: '✓ {name} registered',
+                    toastCategory: '✓ {name} added',
+                    toastMaintenance: 'Maintenance logged',
+                    toastLoan: '{action} for {name}',
+                    toastRefresh: '↻ Refreshed',
+                    toastDark: '🌙 Dark mode',
+                    toastLight: '☀️ Light mode',
+                    toastServerError: '⚠ Server error. Please try again.',
+                    toastConnectionError: '⚠ Could not connect to server. Make sure the backend is running.',
+                },
+                ur: {
+                    navDashboard: 'ڈیش بورڈ',
+                    navDonation: 'عطیہ',
+                    navEvents: 'ایونٹس',
+                    navReports: 'رپورٹس',
+                    navClassroom: 'کلاس روم',
+                    navVolunteers: 'رضاکار',
+                    navAssets: 'اثاثے',
+                    navSettings: 'ترتیبات',
+                    headerPrefix: 'جے کیو این · ',
+                    headerTitle: 'اثاثوں کا انتظام',
+                    headerSub: 'انوینٹری اور ٹریکنگ · ایس کیو ایل سے منسلک',
+                    cardAddAsset: 'اثاثہ شامل کریں',
+                    cardAddAssetDesc: 'نیا سامان رجسٹر کریں',
+                    cardCategories: 'اقسام',
+                    cardCategoriesDesc: 'اثاثوں کی اقسام کا انتظام کریں',
+                    cardMaintenance: 'دیکھ بھال',
+                    cardMaintenanceDesc: 'شیڈول اور ٹریک',
+                    cardLoans: 'قرضے',
+                    cardLoansDesc: 'چیک آؤٹ / واپسی',
+                    tableTitle: 'اثاثوں کی فہرست',
+                    assetsLabel: 'اثاثے',
+                    searchPlaceholder: 'نام، سیریل، قسم، مقام سے تلاش کریں...',
+                    resultsLabel: 'نتائج',
+                    thAsset: 'اثاثہ',
+                    thCategory: 'قسم',
+                    thSerial: 'سیریل نمبر',
+                    thLocation: 'مقام',
+                    thStatus: 'حالت',
+                    thLastCheck: 'آخری چیک',
+                    noAssets: '‹ ابھی تک کوئی اثاثہ رجسٹر نہیں ›',
+                    historyTitle: 'دیکھ بھال اور قرضے کی تاریخ',
+                    historyLabel: 'ریکارڈز',
+                    thType: 'قسم',
+                    thDetails: 'تفصیلات',
+                    thDate: 'تاریخ',
+                    noHistory: '‹ ابھی تک کوئی تاریخ نہیں ›',
+                    modalAssetTitle: 'اثاثہ شامل کریں',
+                    modalAssetSub: 'نیا اثاثہ رجسٹر کریں — عطیہ کردہ اشیاء میں سے انتخاب کریں یا حسب ضرورت نام درج کریں۔',
+                    labelAssetName: 'اثاثہ کا نام',
+                    optSelectDonated: '— عطیہ کردہ اشیاء میں سے انتخاب کریں —',
+                    optCustom: '✏️ حسب ضرورت نام درج کریں',
+                    customNamePlaceholder: 'نیا اثاثہ کا نام ٹائپ کریں...',
+                    labelSerial: 'سیریل نمبر',
+                    labelCategory: 'قسم',
+                    optSelectCategory: '— قسم منتخب کریں —',
+                    labelLocation: 'مقام',
+                    locationPlaceholder: 'مثال: لیب اے، شیلف 3',
+                    labelStatus: 'حالت',
+                    optActive: 'فعال',
+                    optInactive: 'غیر فعال',
+                    optMaintenance: 'دیکھ بھال',
+                    optLoaned: 'قرضہ',
+                    labelLastCheck: 'آخری چیک / خریداری کی تاریخ',
+                    btnRegister: 'اثاثہ رجسٹر کریں',
+                    btnCancel: 'منسوخ کریں',
+                    modalCategoryTitle: 'اقسام کا انتظام',
+                    modalCategorySub: 'اثاثوں کی اقسام شامل یا دیکھیں۔',
+                    labelCategoryName: 'قسم کا نام',
+                    categoryNamePlaceholder: 'مثال: کمپیوٹر، فرنیچر',
+                    labelCategoryDesc: 'تفصیل',
+                    categoryDescPlaceholder: 'مختصر تفصیل',
+                    btnAddCategory: 'قسم شامل کریں',
+                    modalMaintenanceTitle: 'دیکھ بھال کا ریکارڈ',
+                    modalMaintenanceSub: 'کسی اثاثہ کی دیکھ بھال کا شیڈول یا لاگ کریں۔',
+                    labelAsset: 'اثاثہ',
+                    optSelectAsset: '— اثاثہ منتخب کریں —',
+                    labelMaintType: 'دیکھ بھال کی قسم',
+                    optRoutine: 'معمول',
+                    optRepair: 'مرمت',
+                    optInspection: 'معائنہ',
+                    labelDate: 'تاریخ',
+                    labelNotes: 'نوٹس',
+                    notesPlaceholder: 'اضافی تفصیلات',
+                    btnLogMaintenance: 'دیکھ بھال لاگ کریں',
+                    modalLoanTitle: 'قرضہ / چیک آؤٹ',
+                    modalLoanSub: 'کسی اثاثہ کو چیک آؤٹ یا واپس کریں۔',
+                    labelBorrower: 'لینے والا',
+                    borrowerPlaceholder: 'نام یا شعبہ',
+                    labelCheckoutDate: 'چیک آؤٹ کی تاریخ',
+                    labelReturnDate: 'واپسی کی تاریخ',
+                    labelAction: 'عمل',
+                    optCheckout: 'چیک آؤٹ',
+                    optReturn: 'واپسی',
+                    btnSubmit: 'جمع کریں',
+                    msgAllRequired: 'تمام ضروری فیلڈز پُر کریں۔',
+                    msgCustomName: 'براہ کرم حسب ضرورت اثاثہ کا نام درج کریں۔',
+                    msgSelectName: 'براہ کرم اثاثہ کا نام منتخب یا درج کریں۔',
+                    msgCategoryLocation: 'قسم اور مقام درکار ہیں۔',
+                    msgAssetRegistered: '✓ "{name}" کامیابی سے رجسٹر ہو گیا!',
+                    msgCategoryAdded: '✓ "{name}" قسم شامل ہو گئی!',
+                    msgMaintenanceLogged: '✓ {name} کی دیکھ بھال لاگ ہو گئی',
+                    msgLoanRecorded: '✓ {name} کا {action} ریکارڈ ہو گیا',
+                    msgAssetRequired: 'اثاثہ اور تاریخ درکار ہیں۔',
+                    msgLoanRequired: 'اثاثہ، لینے والا اور تاریخ درکار ہیں۔',
+                    toastRegistered: '✓ {name} رجسٹر ہو گیا',
+                    toastCategory: '✓ {name} شامل ہو گئی',
+                    toastMaintenance: 'دیکھ بھال لاگ ہو گئی',
+                    toastLoan: '{name} کا {action}',
+                    toastRefresh: '↻ تازہ کیا گیا',
+                    toastDark: '🌙 ڈارک موڈ',
+                    toastLight: '☀️ لائٹ موڈ',
+                    toastServerError: '⚠ سرور کی خرابی۔ براہ کرم دوبارہ کوشش کریں۔',
+                    toastConnectionError: '⚠ سرور سے رابطہ نہیں ہو سکا۔ یقینی بنائیں کہ بیک اینڈ چل رہا ہے۔',
+                }
+            };
+
+            // ─── STATE ───
+            let currentLang = 'en';
+            let assets = [];
+            let categories = [];
+            let maintenanceRecords = [];
+            let loanRecords = [];
+            let historyRecords = [];
+
+            // ─── HELPERS ───
+            function esc(str) {
+                if (!str) return '';
+                return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+
+            function getDict() {
+                return i18n[currentLang] || i18n.en;
+            }
+
+            function showSpinner() { document.getElementById('spinnerOverlay').classList.add('show'); }
+            function hideSpinner() { document.getElementById('spinnerOverlay').classList.remove('show'); }
+
+            function showToast(msg, isError = true) {
+                const toast = document.getElementById('errorToast');
+                toast.textContent = msg || 'Done.';
+                toast.classList.remove('hidden');
+                toast.style.background = isError ? 'var(--toast-bg)' : 'var(--success)';
+                toast.style.color = isError ? 'var(--toast-text)' : '#fff';
+                clearTimeout(toast._hideTimer);
+                toast._hideTimer = setTimeout(() => toast.classList.add('hidden'), 3500);
+            }
+
+            function showMsg(el, type, text) {
+                el.className = 'msg show ' + type;
+                el.textContent = text;
+            }
+
+            function getAssetName(id) {
+                const asset = assets.find(a => a.id === id);
+                return asset ? asset.name : 'Unknown Asset';
+            }
+
+            // ─── GENERATE SERIAL ───
+            function generateSerial() {
+                const year = new Date().getFullYear();
+                const count = assets.length + 1;
+                const padded = String(count).padStart(4, '0');
+                return `JQN-${year}-${padded}`;
+            }
+
+            function updateSerialDisplay() {
+                const serial = generateSerial();
+                document.getElementById('serialNumber').textContent = serial;
+                document.getElementById('aSerial').value = serial;
+            }
+
+            // ─── API CALLS ───
+            const API_BASE = window.location.origin;
+
+            async function apiFetch(endpoint, options = {}) {
+                const url = `${API_BASE}${endpoint}`;
+                const config = {
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    ...options,
+                };
+                if (options.body) {
+                    config.body = JSON.stringify(options.body);
+                }
+                const response = await fetch(url, config);
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error || `HTTP ${response.status}`);
+                }
+                return response.json();
+            }
+
+            // ─── FETCH ALL DATA ───
+            async function fetchAllData() {
+                showSpinner();
+                try {
+                    // Fetch assets from API
+                    const assetsData = await apiFetch('/api/assets');
+                    assets = assetsData.assets || [];
+                    
+                    // Try to fetch categories from API, fallback to default
+                    try {
+                        const categoriesData = await apiFetch('/api/categories');
+                        if (categoriesData.categories && categoriesData.categories.length > 0) {
+                            categories = categoriesData.categories;
+                        } else {
+                            // Use default categories if API returns empty
+                            categories = [
+                                { id: 'cat_1', name: 'Computers', description: 'Desktops & laptops' },
+                                { id: 'cat_2', name: 'Networking', description: 'Routers, switches' },
+                                { id: 'cat_3', name: 'Peripherals', description: 'Keyboards, monitors' },
+                                { id: 'cat_4', name: 'Furniture', description: 'Desks, chairs' },
+                                { id: 'cat_5', name: 'Electronics', description: 'Cameras, audio, TVs' },
+                                { id: 'cat_6', name: 'Vehicles', description: 'Cars, vans, trucks' },
+                                { id: 'cat_7', name: 'Books', description: 'Books and publications' },
+                                { id: 'cat_8', name: 'Medical', description: 'Medical equipment' },
+                            ];
+                        }
+                    } catch (err) {
+                        // Use default categories if API fails
+                        categories = [
+                            { id: 'cat_1', name: 'Computers', description: 'Desktops & laptops' },
+                            { id: 'cat_2', name: 'Networking', description: 'Routers, switches' },
+                            { id: 'cat_3', name: 'Peripherals', description: 'Keyboards, monitors' },
+                            { id: 'cat_4', name: 'Furniture', description: 'Desks, chairs' },
+                            { id: 'cat_5', name: 'Electronics', description: 'Cameras, audio, TVs' },
+                            { id: 'cat_6', name: 'Vehicles', description: 'Cars, vans, trucks' },
+                            { id: 'cat_7', name: 'Books', description: 'Books and publications' },
+                            { id: 'cat_8', name: 'Medical', description: 'Medical equipment' },
+                        ];
+                    }
+                    
+                    // Fetch maintenance records from API
+                    try {
+                        const maintData = await apiFetch('/api/maintenance');
+                        if (maintData.records) {
+                            maintenanceRecords = maintData.records;
+                        } else {
+                            maintenanceRecords = [];
+                        }
+                    } catch (err) {
+                        maintenanceRecords = [];
+                    }
+                    
+                    // Fetch loan records from API
+                    try {
+                        const loanData = await apiFetch('/api/loans');
+                        if (loanData.records) {
+                            loanRecords = loanData.records;
+                        } else {
+                            loanRecords = [];
+                        }
+                    } catch (err) {
+                        loanRecords = [];
+                    }
+                    
+                    // Combine for history
+                    historyRecords = [...maintenanceRecords, ...loanRecords];
+                    historyRecords.sort((a, b) => new Date(b.date) - new Date(a.date));
+                    
+                    refreshUI(assets);
+                    hideSpinner();
+                    return true;
+                } catch (err) {
+                    hideSpinner();
+                    const d = getDict();
+                    if (err.message.includes('Failed to fetch') || err.message.includes('NetworkError')) {
+                        showToast(d.toastConnectionError || 'Could not connect to server', true);
+                    } else {
+                        showToast(err.message || d.toastServerError, true);
+                    }
+                    return false;
+                }
+            }
+
+            // ─── GET DONATED ASSET NAMES ───
+            function getDonatedItemNames() {
+                return [
+                    'Dell XPS 15',
+                    'Apple MacBook Pro',
+                    'HP EliteBook',
+                    'Lenovo ThinkPad',
+                    'Cisco Switch 2960',
+                    'Ubiquiti AP AC Pro',
+                    'Logitech MX Master 3',
+                    'Samsung 27" Monitor',
+                    'Epson Projector',
+                    'Brother Printer',
+                    'Steelcase Chair',
+                    'IKEA Desk',
+                    'Bose Headphones',
+                    'Canon Camera',
+                    'Sony TV'
+                ];
+            }
+
+            // ─── POPULATE ASSET NAME DROPDOWN ───
+            function populateAssetNameSelect() {
+                const select = document.getElementById('aNameSelect');
+                if (!select) return;
+                const current = select.value;
+                const donated = getDonatedItemNames();
+                const d = getDict();
+                select.innerHTML = `<option value="">${d.optSelectDonated}</option>`;
+                for (const name of donated) {
+                    const sel = (name === current) ? 'selected' : '';
+                    select.innerHTML += `<option value="${esc(name)}" ${sel}>${esc(name)}</option>`;
+                }
+                select.innerHTML += `<option value="__custom__" ${current === '__custom__' ? 'selected' : ''}>${d.optCustom}</option>`;
+                const customWrapper = document.getElementById('customAssetWrapper');
+                if (select.value === '__custom__') {
+                    customWrapper.classList.add('show');
+                } else {
+                    customWrapper.classList.remove('show');
+                }
+            }
+
+            // ─── SEARCH ───
+            let searchTerm = '';
+            function searchAssets(assetList) {
+                if (!searchTerm.trim()) return assetList;
+                const lower = searchTerm.toLowerCase().trim();
+                return assetList.filter(a => {
+                    const catName = getCategoryName(a.category);
+                    return (a.name || '').toLowerCase().includes(lower) ||
+                        (a.serial || '').toLowerCase().includes(lower) ||
+                        (a.location || '').toLowerCase().includes(lower) ||
+                        catName.toLowerCase().includes(lower);
+                });
+            }
+
+            function getCategoryName(categoryId) {
+                const cat = categories.find(c => c.id === categoryId);
+                return cat ? cat.name : '—';
+            }
+
+            // ─── RENDER TABLE ───
+            function renderTable(assetList) {
+                const tbody = document.getElementById('tableBody');
+                const filtered = searchAssets(assetList);
+                const d = getDict();
+
+                if (!assetList || assetList.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="empty-table">${d.noAssets}</td></tr>`;
+                    document.getElementById('tableCount').innerHTML = `0 ${d.assetsLabel}`;
+                    document.getElementById('searchCount').textContent = `0 ${d.resultsLabel}`;
+                    return;
+                }
+
+                if (filtered.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" class="empty-table"><i class="fas fa-search" style="font-size:1.2rem; display:block; margin-bottom:0.5rem;"></i>No results for "${esc(searchTerm)}"</td></tr>`;
+                    document.getElementById('tableCount').innerHTML = `${assetList.length} ${d.assetsLabel}`;
+                    document.getElementById('searchCount').textContent = `0 ${d.resultsLabel}`;
+                    return;
+                }
+
+                let html = '';
+                for (const a of filtered) {
+                    const catName = getCategoryName(a.category);
+                    const status = a.status || 'active';
+                    html += `<tr>
+                        <td><strong>${esc(a.name)}</strong></td>
+                        <td>${esc(catName)}</td>
+                        <td><code style="background:var(--accent-soft); padding:0.1rem 0.4rem; border-radius:4px; font-size:0.75rem;">${esc(a.serial || '—')}</code></td>
+                        <td>${esc(a.location || '—')}</td>
+                        <td><span class="status-badge ${esc(status)}">${esc(status)}</span></td>
+                        <td>${a.lastCheck ? new Date(a.lastCheck).toLocaleDateString() : '—'}</td>
+                    </tr>`;
+                }
+                tbody.innerHTML = html;
+                document.getElementById('tableCount').innerHTML = `${assetList.length} ${d.assetsLabel}`;
+                document.getElementById('searchCount').textContent = `${filtered.length} ${d.resultsLabel}`;
+            }
+
+            // ─── RENDER HISTORY ───
+            function renderHistory() {
+                const tbody = document.getElementById('historyBody');
+                const d = getDict();
+
+                if (!historyRecords || historyRecords.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="empty-table">${d.noHistory}</td></tr>`;
+                    document.getElementById('historyCount').innerHTML = `0 ${d.historyLabel}`;
+                    return;
+                }
+
+                let html = '';
+                for (const record of historyRecords) {
+                    const assetName = getAssetName(record.assetId);
+                    let type = record.type || 'maintenance';
+                    let details = '';
+                    let statusBadge = '';
+
+                    if (type === 'maintenance') {
+                        details = `${record.maintenanceType || 'Routine'} - ${record.notes || 'No notes'}`;
+                        statusBadge = `<span class="history-badge maintenance">${type}</span>`;
+                    } else {
+                        details = `${record.action || 'checkout'} by ${record.borrower || 'Unknown'}`;
+                        if (record.returnDate) {
+                            details += ` (Return: ${new Date(record.returnDate).toLocaleDateString()})`;
+                        }
+                        statusBadge = `<span class="history-badge ${record.action || 'checkout'}">${record.action || 'checkout'}</span>`;
+                    }
+
+                    html += `<tr>
+                        <td>${statusBadge}</td>
+                        <td><strong>${esc(assetName)}</strong></td>
+                        <td>${esc(details)}</td>
+                        <td>${record.date ? new Date(record.date).toLocaleDateString() : '—'}</td>
+                        <td>${record.status || 'Completed'}</td>
+                    </tr>`;
+                }
+                tbody.innerHTML = html;
+                document.getElementById('historyCount').innerHTML = `${historyRecords.length} ${d.historyLabel}`;
+            }
+
+            // ─── UPDATE BADGES ───
+            function updateBadges(assetList) {
+                document.getElementById('assetCountBadge').textContent = assetList ? assetList.length : 0;
+                document.getElementById('categoryCountBadge').textContent = categories.length;
+                document.getElementById('maintenanceCountBadge').textContent = maintenanceRecords.length;
+                document.getElementById('loanCountBadge').textContent = loanRecords.length;
+                document.querySelectorAll('.badge-count').forEach(el => {
+                    if (parseInt(el.textContent) === 0) el.classList.add('zero');
+                    else el.classList.remove('zero');
+                });
+            }
+
+            // ─── POPULATE SELECTS ───
+            function populateAssetSelects(assetList) {
+                const selects = ['mAsset', 'lAsset'];
+                const currentValues = {};
+                for (const id of selects) {
+                    const el = document.getElementById(id);
+                    if (el) currentValues[id] = el.value;
+                }
+                const d = getDict();
+                for (const id of selects) {
+                    const el = document.getElementById(id);
+                    if (!el) continue;
+                    const current = currentValues[id] || '';
+                    el.innerHTML = `<option value="">${d.optSelectAsset}</option>`;
+                    if (assetList) {
+                        for (const a of assetList) {
+                            const sel = a.id === current ? 'selected' : '';
+                            el.innerHTML += `<option value="${a.id}" ${sel}>${esc(a.name)}</option>`;
+                        }
+                    }
+                }
+            }
+
+            function populateCategorySelect() {
+                const el = document.getElementById('aCategory');
+                if (!el) return;
+                const current = el.value;
+                const d = getDict();
+                el.innerHTML = `<option value="">${d.optSelectCategory}</option>`;
+                for (const c of categories) {
+                    const sel = c.id === current ? 'selected' : '';
+                    el.innerHTML += `<option value="${c.id}" ${sel}>${esc(c.name)}</option>`;
+                }
+            }
+
+            // ─── APPLY LANGUAGE ───
+            function applyLanguage() {
+                const d = getDict();
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    if (d[key] !== undefined) {
+                        el.textContent = d[key];
+                    }
+                });
+                document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                    const key = el.getAttribute('data-i18n-placeholder');
+                    if (d[key] !== undefined) {
+                        el.placeholder = d[key];
+                    }
+                });
+                document.querySelectorAll('select option[data-i18n]').forEach(opt => {
+                    const key = opt.getAttribute('data-i18n');
+                    if (d[key] !== undefined) {
+                        opt.textContent = d[key];
+                    }
+                });
+                document.querySelectorAll('button[data-i18n]').forEach(btn => {
+                    const key = btn.getAttribute('data-i18n');
+                    if (d[key] !== undefined) {
+                        btn.textContent = d[key];
+                    }
+                });
+            }
+
+            // ─── REFRESH UI ───
+            function refreshUI(assetList) {
+                applyLanguage();
+                renderTable(assetList);
+                renderHistory();
+                updateBadges(assetList);
+                populateAssetSelects(assetList);
+                populateCategorySelect();
+                populateAssetNameSelect();
+                updateSerialDisplay();
+                const now = new Date();
+                document.getElementById('currentDateTime').textContent = now.toLocaleString('en-US', {
+                    month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                });
+            }
+
+            // ─── MODAL CONTROLS ───
+            function openModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('open');
+                document.body.style.overflow = 'hidden';
+                if (id === 'modalAsset') {
+                    populateCategorySelect();
+                    populateAssetNameSelect();
+                    updateSerialDisplay();
+                }
+                if (id === 'modalMaintenance' || id === 'modalLoan') {
+                    populateAssetSelects(assets);
+                }
+            }
+
+            function closeModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('open');
+                document.body.style.overflow = '';
+                const msgs = el ? el.querySelectorAll('.msg') : [];
+                for (const m of msgs) { m.className = 'msg'; m.textContent = ''; }
+            }
+
+            document.querySelectorAll('.dash-card[data-modal]').forEach(card => {
+                card.addEventListener('click', function() {
+                    openModal(this.dataset.modal);
+                });
+            });
+
+            document.querySelectorAll('[data-close]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    closeModal(this.dataset.close);
+                });
+            });
+
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', function(e) {
+                    if (e.target === this) closeModal(this.id);
+                });
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal-overlay.open').forEach(el => closeModal(el.id));
+                }
+            });
+
+            // ─── ASSET NAME SELECT TOGGLE ───
+            document.getElementById('aNameSelect').addEventListener('change', function() {
+                const customWrapper = document.getElementById('customAssetWrapper');
+                if (this.value === '__custom__') {
+                    customWrapper.classList.add('show');
+                    document.getElementById('aNameCustom').focus();
+                } else {
+                    customWrapper.classList.remove('show');
+                    document.getElementById('aNameCustom').value = '';
+                }
+                updateSerialDisplay();
+            });
+
+            // ─── SEARCH ───
+            const searchInput = document.getElementById('searchInput');
+            const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+            searchInput.addEventListener('input', function() {
+                searchTerm = this.value;
+                renderTable(assets);
+            });
+
+            clearSearchBtn.addEventListener('click', function() {
+                searchInput.value = '';
+                searchTerm = '';
+                renderTable(assets);
+                searchInput.focus();
+            });
+
+            // ─── STORAGE SYNC (theme & lang) ───
+            window.addEventListener('storage', function(e) {
+                if (e.key === 'darkMode') {
+                    if (e.newValue === 'true') document.body.classList.add('dark');
+                    else document.body.classList.remove('dark');
+                }
+                if (e.key === 'lang') {
+                    if (e.newValue === 'en' || e.newValue === 'ur') {
+                        currentLang = e.newValue;
+                        refreshUI(assets);
+                    }
+                }
+            });
+
+            // Also listen for language change events from other pages
+            window.addEventListener('languageChange', function(e) {
+                if (e.detail && (e.detail === 'en' || e.detail === 'ur')) {
+                    currentLang = e.detail;
+                    refreshUI(assets);
+                }
+            });
+
+            // ─── FORM: Add Asset ───
+            document.getElementById('formAsset').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const msg = document.getElementById('msgAsset');
+                const d = getDict();
+                const select = document.getElementById('aNameSelect');
+                let name = select.value;
+                if (name === '__custom__') {
+                    name = document.getElementById('aNameCustom').value.trim();
+                    if (!name) {
+                        showMsg(msg, 'error', d.msgCustomName);
+                        return;
+                    }
+                }
+                if (!name) {
+                    showMsg(msg, 'error', d.msgSelectName);
+                    return;
+                }
+
+                const category = document.getElementById('aCategory').value;
+                const serial = document.getElementById('aSerial').value;
+                const location = document.getElementById('aLocation').value.trim();
+                const status = document.getElementById('aStatus').value;
+                const lastCheck = document.getElementById('aDate').value;
+
+                if (!category || !location) {
+                    showMsg(msg, 'error', d.msgCategoryLocation);
+                    return;
+                }
+
+                try {
+                    showSpinner();
+                    await apiFetch('/api/assets', {
+                        method: 'POST',
+                        body: {
+                            id: serial,
+                            name: name,
+                            category: category,
+                            serial: serial,
+                            location: location,
+                            status: status,
+                            lastCheck: lastCheck || null
+                        }
+                    });
+                    await fetchAllData();
+                    showMsg(msg, 'success', d.msgAssetRegistered.replace('{name}', name));
+                    this.reset();
+                    document.getElementById('aNameSelect').value = '';
+                    document.getElementById('customAssetWrapper').classList.remove('show');
+                    document.getElementById('aNameCustom').value = '';
+                    updateSerialDisplay();
+                    setTimeout(() => { if (msg.classList.contains('success')) { msg.className = 'msg';
+                            msg.textContent = ''; } }, 3000);
+                    showToast(d.toastRegistered.replace('{name}', name), false);
+                    hideSpinner();
+                } catch (err) {
+                    hideSpinner();
+                    showMsg(msg, 'error', err.message || d.toastServerError);
+                }
+            });
+
+            // ─── FORM: Category ───
+            document.getElementById('formCategory').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const msg = document.getElementById('msgCategory');
+                const d = getDict();
+                const name = document.getElementById('cName').value.trim();
+                const description = document.getElementById('cDesc').value.trim();
+
+                if (!name) {
+                    showMsg(msg, 'error', d.msgAllRequired);
+                    return;
+                }
+
+                try {
+                    showSpinner();
+                    await apiFetch('/api/categories', {
+                        method: 'POST',
+                        body: {
+                            name: name,
+                            description: description || '—'
+                        }
+                    });
+                    await fetchAllData();
+                    showMsg(msg, 'success', d.msgCategoryAdded.replace('{name}', name));
+                    this.reset();
+                    setTimeout(() => { if (msg.classList.contains('success')) { msg.className = 'msg';
+                            msg.textContent = ''; } }, 3000);
+                    showToast(d.toastCategory.replace('{name}', name), false);
+                    hideSpinner();
+                } catch (err) {
+                    hideSpinner();
+                    showMsg(msg, 'error', err.message || d.toastServerError);
+                }
+            });
+
+            // ─── FORM: Maintenance ───
+            document.getElementById('formMaintenance').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const msg = document.getElementById('msgMaintenance');
+                const d = getDict();
+                const assetId = document.getElementById('mAsset').value;
+                const type = document.getElementById('mType').value;
+                const date = document.getElementById('mDate').value;
+                const notes = document.getElementById('mNotes').value.trim();
+
+                if (!assetId || !date) {
+                    showMsg(msg, 'error', d.msgAssetRequired);
+                    return;
+                }
+
+                try {
+                    showSpinner();
+                    await apiFetch('/api/maintenance', {
+                        method: 'POST',
+                        body: {
+                            assetId: assetId,
+                            maintenanceType: type,
+                            date: date,
+                            notes: notes || 'No notes'
+                        }
+                    });
+                    
+                    // Also update asset status to maintenance
+                    await apiFetch(`/api/assets/${assetId}`, {
+                        method: 'PUT',
+                        body: {
+                            field: 'status',
+                            value: 'maintenance'
+                        }
+                    });
+                    
+                    await fetchAllData();
+                    showMsg(msg, 'success', d.msgMaintenanceLogged.replace('{name}', getAssetName(assetId)));
+                    this.reset();
+                    setTimeout(() => { if (msg.classList.contains('success')) { msg.className = 'msg';
+                            msg.textContent = ''; } }, 3000);
+                    showToast(d.toastMaintenance, false);
+                    hideSpinner();
+                } catch (err) {
+                    hideSpinner();
+                    showMsg(msg, 'error', err.message || d.toastServerError);
+                }
+            });
+
+            // ─── FORM: Loan ───
+            document.getElementById('formLoan').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const msg = document.getElementById('msgLoan');
+                const d = getDict();
+                const assetId = document.getElementById('lAsset').value;
+                const borrower = document.getElementById('lBorrower').value.trim();
+                const date = document.getElementById('lDate').value;
+                const returnDate = document.getElementById('lReturnDate').value;
+                const action = document.getElementById('lAction').value;
+
+                if (!assetId || !borrower || !date) {
+                    showMsg(msg, 'error', d.msgLoanRequired);
+                    return;
+                }
+
+                try {
+                    showSpinner();
+                    await apiFetch('/api/loans', {
+                        method: 'POST',
+                        body: {
+                            assetId: assetId,
+                            borrower: borrower,
+                            action: action,
+                            date: date,
+                            returnDate: returnDate || null
+                        }
+                    });
+                    
+                    // Update asset status based on action
+                    await apiFetch(`/api/assets/${assetId}`, {
+                        method: 'PUT',
+                        body: {
+                            field: 'status',
+                            value: action === 'checkout' ? 'loaned' : 'active'
+                        }
+                    });
+                    
+                    await fetchAllData();
+                    const actionLabel = action === 'checkout' ? d.optCheckout : d.optReturn;
+                    showMsg(msg, 'success', d.msgLoanRecorded.replace('{name}', getAssetName(assetId)).replace('{action}', actionLabel));
+                    this.reset();
+                    setTimeout(() => { if (msg.classList.contains('success')) { msg.className = 'msg';
+                            msg.textContent = ''; } }, 3000);
+                    showToast(d.toastLoan.replace('{name}', getAssetName(assetId)).replace('{action}', actionLabel), false);
+                    hideSpinner();
+                } catch (err) {
+                    hideSpinner();
+                    showMsg(msg, 'error', err.message || d.toastServerError);
+                }
+            });
+
+            // ─── REFRESH BUTTON ───
+            document.getElementById('refreshBtn').addEventListener('click', function() {
+                fetchAllData();
+                const d = getDict();
+                showToast(d.toastRefresh, false);
+            });
+
+            // ─── INIT ───
+            const today = new Date().toISOString().slice(0, 10);
+            document.getElementById('aDate').value = today;
+            document.getElementById('mDate').value = today;
+            document.getElementById('lDate').value = today;
+
+            // ─── DARK MODE TOGGLE ───
+            function loadTheme() {
+                const dark = localStorage.getItem('darkMode') === 'true';
+                if (dark) document.body.classList.add('dark');
+                else document.body.classList.remove('dark');
+            }
+
+            document.querySelector('.sidebar .brand').addEventListener('dblclick', function() {
+                const isDark = document.body.classList.toggle('dark');
+                localStorage.setItem('darkMode', isDark ? 'true' : 'false');
+                const d = getDict();
+                showToast(isDark ? d.toastDark : d.toastLight, false);
+            });
+
+            function loadLanguage() {
+                const saved = localStorage.getItem('lang');
+                if (saved === 'en' || saved === 'ur') {
+                    currentLang = saved;
+                } else {
+                    currentLang = 'en';
+                }
+            }
+
+            loadTheme();
+            loadLanguage();
+            applyLanguage();
+            fetchAllData();
+
+            window.__JQN_ASSETS = {
+                assets: assets,
+                categories: categories,
+                maintenance: maintenanceRecords,
+                loans: loanRecords,
+                refresh: fetchAllData,
+                applyLang: function(lang) {
+                    if (lang === 'en' || lang === 'ur') {
+                        currentLang = lang;
+                        refreshUI(assets);
+                    }
+                },
+                getLang: function() {
+                    return currentLang;
+                }
+            };
+
+            console.log('📦 JQN Asset Management (SQL connected)');
+            console.log(`🌐 Language: ${currentLang}`);
+            console.log('📊 Loaded assets:', assets.length);
+
+        })();
+    </script>
+
+</body>
+</html>

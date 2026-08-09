@@ -3,287 +3,761 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
-  <title>JQN · Dashboard</title>
-  <!-- Tailwind + Google Fonts (Inter) -->
+  <title>JQN · Mosque POS</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-  <!-- Font Awesome 6 (free) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <style>
+    /* ─── all CSS unchanged ─── */
     * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    body { background: #f1f5f9; }
-    .card-hover {
+    body { margin: 0; background: var(--bg-page); color: var(--text-primary); transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+    :root { --bg-page: #f4f6fa; --bg-card: #ffffff; --bg-card-hover: #f0f2f6; --bg-switch: #d0d7e0; --bg-switch-active: #2d7aff; --text-primary: #1a2639; --text-secondary: #3d4a5c; --text-muted: #6b7a8f; --border-light: #dce2ec; --shadow-card: 0 12px 30px rgba(0,0,0,0.06); --shadow-switch: 0 2px 6px rgba(0,0,0,0.08); --icon-color: #2d7aff; --accent-soft: #e9edf5; --radius-lg: 24px; --radius-md: 16px; --radius-sm: 12px; --sidebar-bg: #ffffff; --sidebar-border: #dce2ec; --sidebar-text: #64748b; --sidebar-hover: #1e293b; --sidebar-active-bg: #ecfdf3; --sidebar-active-text: #047857; --sidebar-icon: #94a3b8; }
+    body.dark { --bg-page: #12161f; --bg-card: #1e2533; --bg-card-hover: #2a3244; --bg-switch: #3a4359; --bg-switch-active: #4b7aff; --text-primary: #eef2f9; --text-secondary: #bdc7dc; --text-muted: #8693aa; --border-light: #2e374a; --shadow-card: 0 12px 30px rgba(0,0,0,0.5); --shadow-switch: 0 2px 8px rgba(0,0,0,0.6); --icon-color: #7b9cff; --accent-soft: #252f41; --sidebar-bg: #1e2533; --sidebar-border: #2e374a; --sidebar-text: #9aa4bc; --sidebar-hover: #eef2f9; --sidebar-active-bg: #1e2a3a; --sidebar-active-text: #7b9cff; --sidebar-icon: #6b7f9e; }
+    .sidebar { width: 80px; background: var(--sidebar-bg); box-shadow: 0 4px 20px rgba(0,0,0,0.04); display: flex; flex-direction: column; align-items: center; padding: 1.5rem 0; border-right: 1px solid var(--sidebar-border); flex-shrink: 0; height: 100vh; position: sticky; top: 0; transition: background 0.2s, border-color 0.2s; }
+    .sidebar .brand { color: var(--sidebar-active-text); font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 1.2rem; }
+    .sidebar nav { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; flex: 1; }
+    .sidebar nav a { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--sidebar-text); font-size: 0.8rem; transition: color 0.2s, background 0.2s; padding: 0.4rem 0.2rem; border-radius: 12px; width: 100%; text-align: center; }
+    .sidebar nav a i { font-size: 1.6rem; margin-bottom: 4px; color: var(--sidebar-icon); transition: color 0.2s; }
+    .sidebar nav a span { font-size: 11px; font-weight: 500; letter-spacing: 0.01em; }
+    .sidebar nav a:hover { color: var(--sidebar-hover); }
+    .sidebar nav a:hover i { color: var(--sidebar-hover); }
+    .sidebar nav a.active { color: var(--sidebar-active-text); background: var(--sidebar-active-bg); padding: 0.4rem 0.6rem; border-radius: 14px; }
+    .sidebar nav a.active i { color: var(--sidebar-active-text); }
+    .main-content { flex: 1; display: flex; flex-direction: column; background: var(--bg-page); overflow-y: auto; }
+    .top-bar { background: var(--bg-card); border-bottom: 1px solid var(--border-light); padding: 0.75rem 2rem; display: flex; justify-content: space-between; align-items: center; backdrop-filter: blur(4px); flex-wrap: wrap; gap: 0.5rem; }
+    .top-bar h1 { font-size: 1.25rem; font-weight: 600; color: var(--text-primary); }
+    .top-bar h1 .emerald { color: var(--icon-color); }
+    .top-bar .sub { font-size: 0.75rem; color: var(--text-muted); }
+    .top-bar .date-badge { background: var(--accent-soft); color: var(--text-secondary); padding: 0.25rem 1rem; border-radius: 999px; font-size: 0.875rem; border: 1px solid var(--border-light); }
+    .panel-card { background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-light); box-shadow: var(--shadow-card); padding: 1.5rem; }
+    .panel-card .panel-title { color: var(--text-primary); font-weight: 600; font-size: 1.125rem; }
+    .panel-card .panel-title i { color: var(--icon-color); }
+    .panel-card label { color: var(--text-secondary); font-weight: 500; font-size: 0.875rem; }
+    .panel-card input, .panel-card select { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 0.75rem; padding: 0.6rem 1rem; color: var(--text-primary); font-size: 0.875rem; width: 100%; outline: none; transition: border-color 0.2s; }
+    .panel-card input:focus, .panel-card select:focus { border-color: var(--icon-color); box-shadow: 0 0 0 3px rgba(45,122,255,0.15); }
+    .quick-btn { transition: all 0.15s; border: 1px solid transparent; background: var(--accent-soft); color: var(--text-secondary); padding: 0.75rem; border-radius: 0.75rem; font-weight: 500; font-size: 0.875rem; cursor: pointer; }
+    .quick-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 16px -6px rgba(0,0,0,0.1); }
+    .quick-btn.active { border-color: var(--icon-color); background: var(--sidebar-active-bg); color: var(--sidebar-active-text); }
+    body.dark .quick-btn.active { background: #1a2a2a; color: #6ee7b7; }
+    .donation-type-toggle label { cursor: pointer; transition: all 0.15s; }
+    .donation-type-toggle input:checked + label { background: var(--icon-color); color: white; border-color: var(--icon-color); }
+    .donation-type-toggle input + label { background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border-light); }
+    body.dark .donation-type-toggle input:checked + label { background: #4b7aff; }
+    .funds-type-radio label { cursor: pointer; transition: all 0.15s; }
+    .funds-type-radio input:checked + label { background: var(--icon-color); color: white; border-color: var(--icon-color); }
+    .funds-type-radio input + label { background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border-light); }
+    body.dark .funds-type-radio input:checked + label { background: #4b7aff; }
+    .btn-primary { background: #065f46; color: white; padding: 0.6rem 1.5rem; border-radius: 0.75rem; font-weight: 500; transition: background 0.2s; border: none; cursor: pointer; }
+    .btn-primary:hover { background: #047857; }
+    body.dark .btn-primary { background: #0d7a5a; }
+    body.dark .btn-primary:hover { background: #0a6b4a; }
+    .btn-emerald { background: var(--icon-color); color: white; padding: 0.6rem 1.5rem; border-radius: 0.75rem; font-weight: 500; transition: background 0.2s; border: none; cursor: pointer; }
+    .btn-emerald:hover { opacity: 0.9; }
+    body.dark .btn-emerald { background: #4b7aff; }
+    .invoice-item { display: flex; justify-content: space-between; padding: 0.2rem 0; border-bottom: 1px dashed var(--border-light); color: var(--text-primary); font-size: 0.875rem; }
+    .invoice-item .details { font-size: 0.7rem; color: var(--text-muted); padding-left: 0.5rem; }
+    .receipt-print { display: none; }
+    @media print { body * { visibility: hidden; } .receipt-print, .receipt-print * { visibility: visible; } .receipt-print { display: block; position: fixed; left: 0; top: 0; width: 80mm; background: white; padding: 0.5rem 0.25rem; font-size: 12px; box-shadow: none; } .receipt-print .receipt-inner { padding: 0.25rem; } .no-print { display: none !important; } }
+    .asset-input-group.hidden { display: none; }
+    .payment-methods.disabled { opacity: 0.5; pointer-events: none; }
+    @media (max-width: 700px) { .sidebar { width: 68px; padding: 1rem 0; } .sidebar .brand { font-size: 1.2rem; } .sidebar nav a i { font-size: 1.3rem; } .sidebar nav a span { font-size: 9px; } }
+    @media (max-width: 550px) { .sidebar { width: 60px; } .sidebar nav a i { font-size: 1.1rem; } .sidebar nav a span { display: none; } .top-bar { padding: 0.5rem 1rem; flex-direction: column; align-items: stretch; } .top-bar .flex { flex-wrap: wrap; justify-content: center; } .flex-1 .flex { flex-direction: column; } .w-80 { width: 100%; } }
+
+    /* ─── enhanced invoice panel styles ─── */
+    .invoice-panel {
+      background: linear-gradient(145deg, var(--bg-card) 0%, var(--bg-card-hover) 100%);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-light);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.08), 0 2px 8px rgba(0,0,0,0.04);
+      padding: 1.5rem;
       transition: all 0.3s ease;
     }
-    .card-hover:hover {
-      transform: translateY(-8px);
-      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    .invoice-panel:hover {
+      box-shadow: 0 12px 48px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.06);
     }
-    .prayer-time-card {
+    .invoice-panel .invoice-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--border-light);
+    }
+    .invoice-panel .invoice-header i {
+      font-size: 1.4rem;
+      color: var(--icon-color);
+      background: var(--accent-soft);
+      padding: 0.5rem;
+      border-radius: 12px;
+    }
+    .invoice-panel .invoice-header h3 {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+    .invoice-panel .invoice-header .badge-count {
+      margin-left: auto;
+      background: var(--icon-color);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.15rem 0.6rem;
+      border-radius: 20px;
+    }
+    body.dark .invoice-panel .invoice-header .badge-count {
+      background: #4b7aff;
+    }
+    .invoice-panel #invoiceItems {
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 0.5rem 0;
+    }
+    .invoice-panel #invoiceItems::-webkit-scrollbar {
+      width: 4px;
+    }
+    .invoice-panel #invoiceItems::-webkit-scrollbar-track {
+      background: var(--accent-soft);
+      border-radius: 10px;
+    }
+    .invoice-panel #invoiceItems::-webkit-scrollbar-thumb {
+      background: var(--icon-color);
+      border-radius: 10px;
+    }
+    .invoice-panel .invoice-total {
+      background: var(--accent-soft);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+    .invoice-panel .invoice-total .total-label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+    }
+    .invoice-panel .invoice-total .total-amount {
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: #065f46;
+    }
+    body.dark .invoice-panel .invoice-total .total-amount {
+      color: #6ee7b7;
+    }
+    .invoice-panel .print-btn {
       background: linear-gradient(135deg, #065f46 0%, #047857 100%);
+      color: white;
+      padding: 0.75rem 1.5rem;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      width: 100%;
+      margin-top: 0.75rem;
+      box-shadow: 0 4px 12px rgba(6, 95, 70, 0.25);
     }
-    .islamic-date {
-      background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    .invoice-panel .print-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(6, 95, 70, 0.35);
     }
-    .stat-card {
-      transition: all 0.2s;
+    body.dark .invoice-panel .print-btn {
+      background: linear-gradient(135deg, #0d7a5a 0%, #0a6b4a 100%);
+      box-shadow: 0 4px 12px rgba(13, 122, 90, 0.3);
     }
-    .stat-card:hover {
-      background: #f0fdf4;
+    body.dark .invoice-panel .print-btn:hover {
+      box-shadow: 0 8px 24px rgba(13, 122, 90, 0.4);
     }
-    .prayer-highlight {
-      background: rgba(255, 255, 255, 0.25) !important;
-      border: 2px solid #fcd34d;
-      animation: pulse-gold 2s infinite;
+    .invoice-panel .thermal-note {
+      font-size: 0.6rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 0.5rem;
+      letter-spacing: 0.03em;
     }
-    @keyframes pulse-gold {
-      0%, 100% { border-color: #fcd34d; }
-      50% { border-color: #f59e0b; }
+    .invoice-item-wrap {
+      padding: 0.4rem 0.2rem;
+      border-bottom: 1px dashed var(--border-light);
     }
-    /* small loading spinner */
-    .spinner {
-      border: 3px solid rgba(255,255,255,0.2);
-      border-top: 3px solid #fcd34d;
-      border-radius: 50%;
-      width: 28px;
-      height: 28px;
-      animation: spin 0.9s linear infinite;
-      display: inline-block;
+    .invoice-item-wrap:last-child {
+      border-bottom: none;
     }
-    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    .invoice-item-wrap .item-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+    }
+    .invoice-item-wrap .item-row .item-label {
+      font-weight: 500;
+    }
+    .invoice-item-wrap .item-row .item-amount {
+      font-weight: 600;
+      color: var(--icon-color);
+    }
+    body.dark .invoice-item-wrap .item-row .item-amount {
+      color: #7b9cff;
+    }
+    .invoice-item-wrap .item-details {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      padding-left: 0.25rem;
+      margin-top: 0.1rem;
+    }
   </style>
 </head>
-<body class="antialiased text-slate-700">
+<body>
 
 <div class="flex h-screen overflow-hidden">
-  <!-- ========== SIDEBAR ========== -->
-  <aside class="w-20 bg-white shadow-lg flex flex-col items-center py-6 space-y-8 border-r border-slate-200/60 no-print">
-    <div class="text-emerald-700 text-2xl font-bold tracking-tight">JQN</div>
-    <nav class="flex flex-col items-center space-y-6 text-slate-400">
-      <a href="dashboard.html" class="text-emerald-700 bg-emerald-50 p-2 rounded-xl text-center"><i class="fas fa-chart-pie text-2xl"></i><span class="block text-[11px] font-medium mt-1 text-emerald-800">Dashboard</span></a>
-      <a href="Index.html" class="hover:text-slate-600 text-center"><i class="fas fa-hand-holding-heart text-2xl"></i><span class="block text-[11px] font-medium mt-1">Donation</span></a>
-      <a href="Events.html" class="hover:text-slate-600 text-center"><i class="fas fa-calendar-alt text-2xl"></i><span class="block text-[11px] font-medium mt-1">Events</span></a>
-      <a href="reprots.html" class="hover:text-slate-600 text-center"><i class="fas fa-chart-bar text-2xl"></i><span class="block text-[11px] font-medium mt-1">Reports</span></a>
+  <!-- SIDEBAR - completed with all links -->
+  <aside class="sidebar no-print">
+    <div class="brand">JQN</div>
+    <nav>
+      <a href="Index.html"><i class="fas fa-chart-pie"></i><span data-i18n="sidebarDashboard">Dashboard</span></a>
+      <a href="dashboard.html" class="active"><i class="fas fa-hand-holding-heart"></i><span data-i18n="sidebarDonation">Donation</span></a>
+      <a href="Events.html"><i class="fas fa-calendar-alt"></i><span data-i18n="sidebarEvents">Events</span></a>
+      <a href="reprots.html"><i class="fas fa-chart-bar"></i><span data-i18n="sidebarReports">Reports</span></a>
+      <a href="Classroom.html"><i class="fas fa-users"></i><span data-i18n="sidebarClassroom">Classroom</span></a>
+      <a href="JQNVolunteer.html"><i class="fas fa-hands-helping"></i><span data-i18n="sidebarVolunteers">Volunteers</span></a>
+      <a href="Asset.html"><i class="fas fa-boxes"></i><span data-i18n="sidebarAssets">Assets</span></a>
+      <a href="settings.html"><i class="fas fa-cog"></i><span data-i18n="sidebarSettings">Settings</span></a>
     </nav>
-    <div class="mt-auto text-slate-300 text-xs"><i class="fas fa-cog"></i></div>
   </aside>
 
-  <!-- ========== MAIN CONTENT ========== -->
-  <div class="flex-1 flex flex-col overflow-y-auto">
-    <!-- TOP BAR -->
-    <header class="bg-white/80 backdrop-blur-sm border-b border-slate-200/60 px-8 py-3 flex justify-between items-center no-print">
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+    <!-- TOP BAR - simplified, removed language and hijri date -->
+    <div class="top-bar no-print">
       <div>
-        <h1 class="text-xl font-semibold text-slate-800">JQN · <span class="text-emerald-700">Dashboard</span></h1>
-        <p class="text-xs text-slate-400">Imambargah · Shia Mosque</p>
+        <h1><span data-i18n="headerJQN">JQN · </span><span class="emerald" data-i18n="headerTerminal">Terminal</span></h1>
+        <div class="sub" data-i18n="headerSub">Imambargah · Shia Mosque</div>
       </div>
-      <div class="flex items-center gap-4">
-        <span class="text-sm text-slate-500 bg-slate-100 px-3 py-1 rounded-full"><i class="far fa-calendar-alt mr-2"></i><span id="currentDateTime"></span></span>
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="date-badge"><i class="far fa-calendar-alt mr-2"></i><span id="currentDateTime"></span></span>
       </div>
-    </header>
+    </div>
 
-    <!-- DASHBOARD CONTENT -->
-    <div class="flex-1 overflow-y-auto p-6 space-y-6">
-      
-      <!-- ====== LIVE ISLAMIC DATA SECTION – FULL WIDTH ====== -->
-      <div class="grid grid-cols-1 gap-6">
-        <!-- Islamic Date Card – Full line with API data -->
-        <div class="islamic-date rounded-2xl p-6 text-white shadow-lg w-full">
-          <div class="flex items-center gap-3 mb-2">
-            <i class="fas fa-moon text-2xl text-emerald-300"></i>
-            <h3 class="text-sm font-medium text-emerald-200">Islamic Date · JQN</h3>
+    <!-- TWO-COLUMN LAYOUT -->
+    <div class="flex flex-1 overflow-y-auto p-6 gap-6">
+      <!-- LEFT COLUMN -->
+      <div class="flex-1 space-y-6">
+        <div id="donationPanel" class="panel-card space-y-5">
+          <h2 class="panel-title"><i class="fas fa-hand-holding-heart mr-2"></i><span data-i18n="donationTitle">Donation Terminal</span></h2>
+
+          <!-- Quick buttons -->
+          <div class="grid grid-cols-3 gap-2">
+            <button class="quick-btn active" data-amount="100" data-label="Sadqah"><span data-i18n="quickSadqah">Sadqah</span></button>
+            <button class="quick-btn" data-amount="250" data-label="Khums"><span data-i18n="quickKhums">Khums</span></button>
+            <button class="quick-btn" data-amount="50" data-label="Niyaz"><span data-i18n="quickZakrat">Zakrat</span></button>
+            <button class="quick-btn" data-amount="300" data-label="Imambargah"><span data-i18n="quickImambargah">Imambargah Fund</span></button>
+            <button class="quick-btn" data-amount="0" data-label="General"><span data-i18n="quickGeneral">General</span></button>
           </div>
-          <!-- dynamic content will be injected here -->
-          <div id="islamicDateContainer">
-            <div class="flex items-center gap-3">
-              <span class="spinner"></span>
-              <span class="text-emerald-100/70">Loading Islamic date...</span>
+
+          <!-- Donation Type Toggle -->
+          <div class="donation-type-toggle flex gap-4">
+            <input type="radio" name="donationType" id="amountType" value="amount" checked class="hidden">
+            <label for="amountType" class="px-6 py-2 rounded-xl border text-sm font-medium cursor-pointer"><span data-i18n="typeAmount">Amount (PKR)</span></label>
+            <input type="radio" name="donationType" id="assetType" value="asset" class="hidden">
+            <label for="assetType" class="px-6 py-2 rounded-xl border text-sm font-medium cursor-pointer"><span data-i18n="typeAsset">Asset/Item</span></label>
+          </div>
+
+          <!-- Amount Input -->
+          <div id="amountInputGroup" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium" data-i18n="amountLabel">Amount (PKR)</label>
+              <input type="number" id="donationAmount" value="100" class="mt-1 w-full">
             </div>
           </div>
-          <div class="text-sm text-emerald-200 mt-1" id="hijriMonth">—</div>
-          <div class="text-xs text-emerald-300/70 mt-2" id="gregorianDate">—</div>
+
+          <!-- Asset Input -->
+          <div id="assetInputGroup" class="asset-input-group hidden space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-medium" data-i18n="assetNameLabel">Item/Asset Name</label>
+                <input type="text" id="assetName" placeholder="e.g. Rice, Blankets, Furniture" class="mt-1 w-full">
+              </div>
+              <div>
+                <label class="block text-sm font-medium" data-i18n="assetQtyLabel">Quantity</label>
+                <input type="number" id="assetQuantity" value="1" min="1" class="mt-1 w-full">
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium mb-2" data-i18n="fundsTypeLabel">Funds given for <span class="text-red-500">*</span></label>
+              <div class="funds-type-radio flex gap-4">
+                <input type="radio" name="fundsType" id="givingItem" value="giving_item" checked class="hidden">
+                <label for="givingItem" class="px-4 py-2 rounded-xl border text-sm font-medium cursor-pointer"><span data-i18n="fundsGiving">Giving the Item</span></label>
+                <input type="radio" name="fundsType" id="moneyToBuy" value="money_to_buy" class="hidden">
+                <label for="moneyToBuy" class="px-4 py-2 rounded-xl border text-sm font-medium cursor-pointer"><span data-i18n="fundsMoney">Money to Buy Item</span></label>
+              </div>
+              <p id="fundsTypeNote" class="text-xs text-slate-400 mt-1"><span data-i18n="fundsNoteText">Selecting "Giving the Item" means donor is providing physical items. "Money to Buy Item" means donor is giving cash to purchase items.</span></p>
+            </div>
+            <div id="purchaseItemGroup" class="hidden">
+              <label class="block text-sm font-medium" data-i18n="purchaseItemLabel">Item to be Purchased</label>
+              <input type="text" id="purchaseItemName" placeholder="e.g. Food packages, Medicine, School supplies" class="mt-1 w-full">
+            </div>
+            <div>
+              <label class="block text-sm font-medium" data-i18n="assetValueLabel">Estimated Value (PKR) <span class="text-xs text-slate-400">(optional)</span></label>
+              <input type="number" id="assetValue" placeholder="Enter estimated value" class="mt-1 w-full">
+            </div>
+          </div>
+
+          <!-- Donor Details -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-medium" data-i18n="donorNameLabel">Donor Name</label>
+              <input type="text" id="donorName" placeholder="e.g. Syed Raza" class="mt-1 w-full">
+            </div>
+            <div>
+              <label class="block text-sm font-medium" data-i18n="donorPhoneLabel">Phone</label>
+              <input type="text" id="donorPhone" placeholder="+92 300 1234567" class="mt-1 w-full">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block text-sm font-medium" data-i18n="donorAddressLabel">Address (City, Area, House No.)</label>
+              <input type="text" id="donorAddress" placeholder="Karachi, Gulshan, H-23" class="mt-1 w-full">
+            </div>
+          </div>
+
+          <!-- Payment method -->
+          <div class="payment-methods" id="paymentMethodContainer">
+            <label class="block text-sm font-medium mb-2" data-i18n="paymentLabel">Payment Method</label>
+            <div class="flex gap-6" id="paymentOptions">
+              <label class="flex items-center gap-2 text-sm">
+                <input type="radio" name="payment" value="Cash" checked class="accent-emerald-600"> <span data-i18n="payCash">Cash</span>
+              </label>
+              <label class="flex items-center gap-2 text-sm" id="bankTransferLabel">
+                <input type="radio" name="payment" value="Bank Transfer" class="accent-emerald-600"> <span data-i18n="payBank">Bank Transfer</span>
+              </label>
+            </div>
+            <p id="paymentNote" class="text-xs text-slate-400 mt-1"><span data-i18n="paymentNoteText">Cash only for asset donations (Giving the Item)</span></p>
+          </div>
+
+          <button id="addDonationBtn" class="btn-primary flex items-center gap-2"><i class="fas fa-plus-circle"></i> <span data-i18n="addDonationBtnText">Add Donation</span></button>
         </div>
       </div>
 
-      <!-- ====== 3 NAVIGATION CARDS ====== -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
-        <!-- Donation Card -->
-        <a href="Index.html" class="bg-white rounded-2xl shadow-lg border border-slate-200/60 p-8 card-hover cursor-pointer group">
-          <div class="flex flex-col items-center text-center">
-            <div class="bg-emerald-100 p-5 rounded-2xl group-hover:bg-emerald-200 transition-all duration-300">
-              <i class="fas fa-hand-holding-heart text-5xl text-emerald-600 group-hover:scale-110 transition-transform duration-300"></i>
-            </div>
-            <h3 class="text-2xl font-bold text-slate-800 mt-5">Donation</h3>
-            <p class="text-slate-500 text-sm mt-2">Manage donations, track contributions, and print receipts for donors.</p>
-            <div class="mt-4 flex items-center gap-2 text-emerald-600 font-medium group-hover:gap-3 transition-all">
-              <span>Go to Donation</span>
-              <i class="fas fa-arrow-right text-sm"></i>
-            </div>
+      <!-- RIGHT COLUMN: INVOICE PREVIEW - Enhanced -->
+      <aside class="w-80 flex-shrink-0 no-print">
+        <div class="sticky top-6 invoice-panel">
+          <div class="invoice-header">
+            <i class="fas fa-receipt"></i>
+            <h3 data-i18n="invoiceTitle">Current Transaction</h3>
+            <span class="badge-count" id="itemCount">0</span>
           </div>
-        </a>
 
-        <!-- Events Card -->
-        <a href="Events.html" class="bg-white rounded-2xl shadow-lg border border-slate-200/60 p-8 card-hover cursor-pointer group">
-          <div class="flex flex-col items-center text-center">
-            <div class="bg-amber-100 p-5 rounded-2xl group-hover:bg-amber-200 transition-all duration-300">
-              <i class="fas fa-calendar-check text-5xl text-amber-600 group-hover:scale-110 transition-transform duration-300"></i>
-            </div>
-            <h3 class="text-2xl font-bold text-slate-800 mt-5">Events</h3>
-            <p class="text-slate-500 text-sm mt-2">Book Majalis, Jashans, manage speakers, and coordinate niyaz distribution.</p>
-            <div class="mt-4 flex items-center gap-2 text-amber-600 font-medium group-hover:gap-3 transition-all">
-              <span>Go to Events</span>
-              <i class="fas fa-arrow-right text-sm"></i>
-            </div>
+          <div id="invoiceItems" class="space-y-0.5 max-h-72 overflow-y-auto">
+            <div class="text-slate-400 text-xs text-center py-4" id="noItemsMsg" data-i18n="noItemsMsg">No items added yet.</div>
           </div>
-        </a>
 
-        <!-- Reports Card -->
-        <a href="reprots.html" class="bg-white rounded-2xl shadow-lg border border-slate-200/60 p-8 card-hover cursor-pointer group">
-          <div class="flex flex-col items-center text-center">
-            <div class="bg-purple-100 p-5 rounded-2xl group-hover:bg-purple-200 transition-all duration-300">
-              <i class="fas fa-chart-bar text-5xl text-purple-600 group-hover:scale-110 transition-transform duration-300"></i>
-            </div>
-            <h3 class="text-2xl font-bold text-slate-800 mt-5">Reports</h3>
-            <p class="text-slate-500 text-sm mt-2">Generate detailed reports, analyze donation trends, and export data for accounting.</p>
-            <div class="mt-4 flex items-center gap-2 text-purple-600 font-medium group-hover:gap-3 transition-all">
-              <span>Go to Reports</span>
-              <i class="fas fa-arrow-right text-sm"></i>
-            </div>
+          <div class="invoice-total">
+            <span class="total-label"><i class="fas fa-calculator mr-2"></i><span data-i18n="totalLabel">Total</span></span>
+            <span class="total-amount" id="invoiceTotal">₨ 0.00</span>
           </div>
-        </a>
-      </div>
+
+          <button id="printReceiptBtn" class="print-btn">
+            <i class="fas fa-print"></i>
+            <span data-i18n="printBtnText">Print Receipt &amp; Finalize</span>
+          </button>
+
+          <p class="thermal-note" data-i18n="thermalNote">thermal 80mm · receipt auto-format</p>
+        </div>
+      </aside>
     </div>
   </div>
 </div>
 
-<!-- ====== JAVASCRIPT ====== -->
+<!-- RECEIPT PRINT TEMPLATE -->
+<div class="receipt-print" id="receiptTemplate">
+  <div class="receipt-inner">
+    <div class="text-center border-b border-dashed pb-2">
+      <h2 class="text-lg font-bold text-emerald-800">JQN Imambargah</h2>
+      <p class="text-xs mt-1">Receipt #<span id="receiptNumber">001</span></p>
+      <p class="text-xs" id="receiptDate">2026-07-01 10:30</p>
+    </div>
+    <div id="receiptBody" class="py-2 space-y-0.5 text-xs"></div>
+    <div class="border-t border-dashed pt-2 flex justify-between font-bold text-sm">
+      <span>TOTAL</span><span id="receiptTotal">₨ 0.00</span>
+    </div>
+    <div class="text-center text-[10px] text-slate-500 mt-2">جزاك اللهُ خيراً · Thank you</div>
+  </div>
+</div>
+
+<script src="local-data.js"></script>
 <script>
   (function() {
-    // ----- CLOCK -----
+    // ─── STATE ───
+    let currentLang = localStorage.getItem('lang') || 'en';
+    if (localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark');
+
+    // ─── TRANSLATIONS ───
+    const translations = {
+      en: {
+        sidebarDashboard: 'Dashboard',
+        sidebarDonation: 'Donation',
+        sidebarClassroom: 'Classroom',
+        sidebarEvents: 'Events',
+        sidebarReports: 'Reports',
+        sidebarSettings: 'Settings',
+        sidebarVolunteers: 'Volunteers',
+        sidebarAssets: 'Assets',
+        headerJQN: 'JQN · ',
+        headerTerminal: 'Terminal',
+        headerSub: 'Imambargah · Shia Mosque',
+        donationTitle: 'Donation Terminal',
+        quickSadqah: 'Sadqah',
+        quickKhums: 'Khums',
+        quickZakrat: 'Zakrat',
+        quickImambargah: 'Imambargah Fund',
+        quickGeneral: 'General',
+        typeAmount: 'Amount (PKR)',
+        typeAsset: 'Asset/Item',
+        amountLabel: 'Amount (PKR)',
+        assetNameLabel: 'Item/Asset Name',
+        assetQtyLabel: 'Quantity',
+        fundsTypeLabel: 'Funds given for',
+        fundsGiving: 'Giving the Item',
+        fundsMoney: 'Money to Buy Item',
+        fundsNoteText: 'Selecting "Giving the Item" means donor is providing physical items. "Money to Buy Item" means donor is giving cash to purchase items.',
+        purchaseItemLabel: 'Item to be Purchased',
+        assetValueLabel: 'Estimated Value (PKR)',
+        donorNameLabel: 'Donor Name',
+        donorPhoneLabel: 'Phone',
+        donorAddressLabel: 'Address (City, Area, House No.)',
+        paymentLabel: 'Payment Method',
+        payCash: 'Cash',
+        payBank: 'Bank Transfer',
+        paymentNoteText: 'Cash only for asset donations (Giving the Item)',
+        addDonationBtnText: 'Add Donation',
+        invoiceTitle: 'Current Transaction',
+        noItemsMsg: 'No items added yet.',
+        totalLabel: 'Total',
+        printBtnText: 'Print Receipt & Finalize',
+        thermalNote: 'thermal 80mm · receipt auto-format'
+      },
+      ur: {
+        sidebarDashboard: 'ڈیش بورڈ',
+        sidebarDonation: 'عطیہ',
+        sidebarClassroom: 'کلاس روم',
+        sidebarEvents: 'ایونٹس',
+        sidebarReports: 'رپورٹس',
+        sidebarSettings: 'ترتیبات',
+        sidebarVolunteers: 'رضاکار',
+        sidebarAssets: 'اثاثے',
+        headerJQN: 'جے کیو این · ',
+        headerTerminal: 'ٹرمینل',
+        headerSub: 'امام بارگاہ · شیعہ مسجد',
+        donationTitle: 'عطیہ ٹرمینل',
+        quickSadqah: 'صدقہ',
+        quickKhums: 'خمس',
+        quickZakrat: 'زکرات',
+        quickImambargah: 'امام بارگاہ فنڈ',
+        quickGeneral: 'جنرل',
+        typeAmount: 'رقم (روپے)',
+        typeAsset: 'اثاثہ/آئٹم',
+        amountLabel: 'رقم (روپے)',
+        assetNameLabel: 'آئٹم/اثاثہ کا نام',
+        assetQtyLabel: 'مقدار',
+        fundsTypeLabel: 'فنڈز کس لیے دیے گئے',
+        fundsGiving: 'آئٹم دینا',
+        fundsMoney: 'آئٹم خریدنے کے لیے رقم',
+        fundsNoteText: '"آئٹم دینا" کا انتخاب کرنے کا مطلب ہے کہ عطیہ دہندہ جسمانی اشیاء فراہم کر رہا ہے۔ "آئٹم خریدنے کے لیے رقم" کا مطلب ہے کہ عطیہ دہندہ اشیاء خریدنے کے لیے نقد رقم دے رہا ہے۔',
+        purchaseItemLabel: 'خریدے جانے والا آئٹم',
+        assetValueLabel: 'تخمینی قیمت (روپے)',
+        donorNameLabel: 'عطیہ دہندہ کا نام',
+        donorPhoneLabel: 'فون',
+        donorAddressLabel: 'پتہ (شہر، علاقہ، گھر نمبر)',
+        paymentLabel: 'ادائیگی کا طریقہ',
+        payCash: 'نقد',
+        payBank: 'بینک ٹرانسفر',
+        paymentNoteText: 'اثاثہ عطیات (آئٹم دینا) کے لیے صرف نقد',
+        addDonationBtnText: 'عطیہ شامل کریں',
+        invoiceTitle: 'موجودہ ٹرانزیکشن',
+        noItemsMsg: 'ابھی تک کوئی آئٹم شامل نہیں کیا گیا۔',
+        totalLabel: 'کل',
+        printBtnText: 'رسید پرنٹ کریں اور حتمی کریں',
+        thermalNote: 'تھرمل 80mm · رسید خودکار فارمیٹ'
+      }
+    };
+
+    function t(key) { return translations[currentLang]?.[key] || translations.en[key] || key; }
+
+    function applyLanguage() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const translation = t(key);
+        if (translation) el.textContent = translation;
+      });
+    }
+
     function updateClock() {
       const now = new Date();
-      document.getElementById('currentDateTime').textContent = now.toLocaleString('en-US', { 
-        month: 'short', 
-        day: 'numeric', 
-        year: 'numeric', 
-        hour: '2-digit', 
-        minute: '2-digit' 
+      document.getElementById('currentDateTime').textContent = now.toLocaleString('en-US', {
+        month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'
       });
     }
     updateClock();
     setInterval(updateClock, 30000);
 
-    // ----- FETCH ISLAMIC DATE FROM API (Aladhan) -----
-    const islamicContainer = document.getElementById('islamicDateContainer');
-    const hijriMonthEl = document.getElementById('hijriMonth');
-    const gregorianDateEl = document.getElementById('gregorianDate');
+    // ─── DOM refs for functionality ───
+    const donationAmount = document.getElementById('donationAmount');
+    const assetName = document.getElementById('assetName');
+    const assetQuantity = document.getElementById('assetQuantity');
+    const assetValue = document.getElementById('assetValue');
+    const purchaseItemName = document.getElementById('purchaseItemName');
+    const donorName = document.getElementById('donorName');
+    const donorPhone = document.getElementById('donorPhone');
+    const donorAddress = document.getElementById('donorAddress');
+    const addDonationBtn = document.getElementById('addDonationBtn');
+    const amountInputGroup = document.getElementById('amountInputGroup');
+    const assetInputGroup = document.getElementById('assetInputGroup');
+    const purchaseItemGroup = document.getElementById('purchaseItemGroup');
+    const paymentMethodContainer = document.getElementById('paymentMethodContainer');
+    const paymentNote = document.getElementById('paymentNote');
+    const paymentOptions = document.getElementById('paymentOptions');
+    const amountTypeRadio = document.getElementById('amountType');
+    const assetTypeRadio = document.getElementById('assetType');
+    const givingItemRadio = document.getElementById('givingItem');
+    const moneyToBuyRadio = document.getElementById('moneyToBuy');
+    const quickBtns = document.querySelectorAll('.quick-btn');
+    const invoiceItems = document.getElementById('invoiceItems');
+    const invoiceTotal = document.getElementById('invoiceTotal');
+    const itemCount = document.getElementById('itemCount');
+    const printBtn = document.getElementById('printReceiptBtn');
 
-    async function fetchIslamicDate() {
-      try {
-        // Using Aladhan API (free, no key) – returns Islamic date for current day
-        const response = await fetch('https://api.aladhan.com/v1/gToH');
-        if (!response.ok) throw new Error('Network response was not ok');
-        const data = await response.json();
+    let invoiceData = [];
+
+    // Toggle donation type
+    amountTypeRadio.addEventListener('change', function() {
+      if (this.checked) {
+        amountInputGroup.classList.remove('hidden');
+        assetInputGroup.classList.add('hidden');
+        paymentMethodContainer.style.display = 'block';
+        paymentOptions.classList.remove('opacity-50', 'pointer-events-none');
+        paymentNote.classList.add('hidden');
+        document.querySelectorAll('input[name="payment"]').forEach(el => el.disabled = false);
+      }
+    });
+
+    assetTypeRadio.addEventListener('change', function() {
+      if (this.checked) {
+        amountInputGroup.classList.add('hidden');
+        assetInputGroup.classList.remove('hidden');
+        givingItemRadio.checked = true;
+        purchaseItemGroup.classList.add('hidden');
+        updatePaymentMethods();
+      }
+    });
+
+    givingItemRadio.addEventListener('change', function() {
+      if (this.checked) { purchaseItemGroup.classList.add('hidden'); updatePaymentMethods(); }
+    });
+    moneyToBuyRadio.addEventListener('change', function() {
+      if (this.checked) { purchaseItemGroup.classList.remove('hidden'); updatePaymentMethods(); }
+    });
+
+    function updatePaymentMethods() {
+      const isGivingItem = givingItemRadio.checked;
+      const isAssetSelected = assetTypeRadio.checked;
+      if (isAssetSelected && isGivingItem) {
+        paymentMethodContainer.style.display = 'none';
+      } else {
+        paymentMethodContainer.style.display = 'block';
+        paymentOptions.classList.remove('opacity-50', 'pointer-events-none');
+        paymentNote.classList.add('hidden');
+        document.querySelectorAll('input[name="payment"]').forEach(el => el.disabled = false);
+      }
+    }
+
+    function formatCurrency(amount) { return '₨ ' + Number(amount).toFixed(2); }
+
+    function updateInvoiceUI() {
+      if (invoiceData.length === 0) {
+        invoiceItems.innerHTML = '<div class="text-slate-400 text-xs text-center py-4" id="noItemsMsg" data-i18n="noItemsMsg">' + t('noItemsMsg') + '</div>';
+        invoiceTotal.textContent = '₨ 0.00';
+        itemCount.textContent = '0';
+        return;
+      }
+      let html = '', total = 0;
+      invoiceData.forEach((item) => {
+        const amt = Number(item.amount) || 0;
+        total += amt;
+        html += `<div class="invoice-item-wrap">
+          <div class="item-row">
+            <span class="item-label">${item.label}</span>
+            <span class="item-amount">${formatCurrency(amt)}</span>
+          </div>`;
+        if (item.details) html += `<div class="item-details">${item.details}</div>`;
+        html += `</div>`;
+      });
+      invoiceItems.innerHTML = html;
+      invoiceTotal.textContent = formatCurrency(total);
+      itemCount.textContent = invoiceData.length;
+    }
+
+    async function addDonationItem() {
+      const name = donorName.value.trim() || 'Anonymous';
+      const phone = donorPhone.value.trim() || '-';
+      const address = donorAddress.value.trim() || '-';
+      const category = document.querySelector('.quick-btn.active')?.dataset?.label || 'General';
+      let amount = 0, details = '', label = '', paymentMethod = '';
+
+      if (amountTypeRadio.checked) {
+        amount = parseFloat(donationAmount.value) || 0;
+        if (amount <= 0) { alert('Please enter a valid donation amount.'); return; }
+        paymentMethod = document.querySelector('input[name="payment"]:checked')?.value || 'Cash';
+        label = `Donation · ${name}`;
+        details = `📞 ${phone} · ${address} · ${paymentMethod} · ${category}`;
         
-        // Extract data from response
-        const hijri = data.data.hijri;
-        const gregorian = data.data.gregorian;
-        
-        // Format: day month year (e.g., 3 Ramadan 1446)
-        const day = hijri.day;
-        const month = hijri.month.en;
-        const year = hijri.year;
-        const fullIslamic = `${day} ${month} ${year} AH`;
-        
-        // Also get weekday + gregorian date
-        const weekday = gregorian.weekday.en;
-        const gregDate = gregorian.date;
-        const fullGregorian = `${weekday}, ${gregDate}`;
-        
-        // Update UI
-        islamicContainer.innerHTML = `
-          <div class="text-2xl font-bold" id="islamicDate">${fullIslamic}</div>
-        `;
-        hijriMonthEl.textContent = `${month} ${year} AH · ${hijri.designation?.abbreviated || 'Hijri'}`;
-        gregorianDateEl.textContent = fullGregorian;
-        
-        // Also update the page title / extra info if needed
-        // (We already set the elements)
-      } catch (error) {
-        console.error('Error fetching Islamic date:', error);
-        islamicContainer.innerHTML = `
-          <div class="text-amber-200 flex items-center gap-2">
-            <i class="fas fa-exclamation-triangle"></i>
-            <span>Unable to load Islamic date. Please refresh.</span>
-          </div>
-        `;
-        // fallback: show a basic approximate date using local calculation
+        // Save to database
         try {
-          const fallback = getFallbackIslamicDate();
-          islamicContainer.innerHTML = `
-            <div class="text-2xl font-bold" id="islamicDate">${fallback.full}</div>
-          `;
-          hijriMonthEl.textContent = `${fallback.month} ${fallback.year} AH (approximate)`;
-          const now = new Date();
-          gregorianDateEl.textContent = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-        } catch (e) {
-          // ultimate fallback
-          islamicContainer.innerHTML = `<div class="text-2xl font-bold">—</div>`;
+          const response = await fetch('/api/transactions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+              type: 'Donation', 
+              category, 
+              donor: name, 
+              payment: paymentMethod, 
+              amount, 
+              details 
+            })
+          });
+          if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.error || 'Failed to save donation');
+          }
+          invoiceData.push({ type: 'donation', label, amount, details });
+          updateInvoiceUI();
+          alert('Donation saved locally in this browser.');
+          // Reset form
+          donationAmount.value = '0';
+          donorName.value = ''; donorPhone.value = ''; donorAddress.value = '';
+        } catch (error) {
+          console.error(error);
+          alert(error.message || 'Could not save donation.');
+        }
+      } else {
+        // Asset/Item donation
+        const asset = assetName.value.trim();
+        if (!asset) { alert('Please enter the item/asset name.'); return; }
+        const qty = parseInt(assetQuantity.value) || 1;
+        const value = parseFloat(assetValue.value) || 0;
+        amount = value;
+        const isGivingItem = givingItemRadio.checked;
+        const fundsType = isGivingItem ? 'Giving Item' : 'Money to Buy';
+        
+        // Get payment method
+        paymentMethod = document.querySelector('input[name="payment"]:checked')?.value || 'Cash';
+        
+        let itemName = asset;
+        let purchaseItem = '';
+        
+        if (!isGivingItem) {
+          purchaseItem = purchaseItemName.value.trim();
+          if (!purchaseItem) { alert('Please enter the item to be purchased.'); return; }
+          itemName = purchaseItem;
+          // Format payment method for "Money to Buy"
+          paymentMethod = `${paymentMethod} for (${itemName})`;
+        } else {
+          // For "Giving Item", payment method shows the item details
+          paymentMethod = `${asset} (${qty} unit(s))`;
+        }
+        
+        label = `${isGivingItem ? 'Asset' : 'Funds'}: ${itemName} (x${qty}) · ${name}`;
+        details = `📞 ${phone} · ${address} · ${paymentMethod} · ${category} · ${qty} unit(s) · Type: ${fundsType} · Item: ${itemName}`;
+        if (value > 0) details += ` · Est. value: PKR ${value.toLocaleString()}`;
+
+        // Save to database with the correct format
+        try {
+          const response = await fetch('/api/transactions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+              type: 'Asset Donation',
+              category: category,
+              donor: name,
+              payment: paymentMethod,
+              amount: amount,
+              details: details
+            })
+          });
+          if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            throw new Error(errorData.error || 'Failed to save donation');
+          }
+          invoiceData.push({ type: 'asset', label, amount, details });
+          updateInvoiceUI();
+          alert('Asset donation saved locally in this browser.');
+          // Reset form
+          assetName.value = '';
+          assetQuantity.value = '1';
+          assetValue.value = '';
+          purchaseItemName.value = '';
+          givingItemRadio.checked = true;
+          purchaseItemGroup.classList.add('hidden');
+          updatePaymentMethods();
+          donorName.value = ''; donorPhone.value = ''; donorAddress.value = '';
+        } catch (error) {
+          console.error(error);
+          alert(error.message || 'Could not save donation.');
         }
       }
     }
 
-    // ----- FALLBACK (approximate) Islamic date if API fails -----
-    function getFallbackIslamicDate() {
-      const today = new Date();
-      const islamicNewYear = new Date(2024, 6, 7); // 1 Muharram 1446 AH (approx)
-      const diffDays = Math.floor((today - islamicNewYear) / (1000 * 60 * 60 * 24));
-      let day = (diffDays % 30) + 1;
-      let month = Math.floor(diffDays / 30) + 1;
-      let year = 1446;
-      if (month > 12) { month = month - 12; year = 1447; }
-      const monthNames = ['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Awwal','Jumada al-Thani','Rajab','Sha\'ban','Ramadan','Shawwal','Dhu al-Qi\'dah','Dhu al-Hijjah'];
-      return {
-        day, month: monthNames[month-1], year,
-        full: `${day} ${monthNames[month-1]} ${year} AH`
-      };
-    }
+    quickBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const val = this.getAttribute('data-amount');
+        if (val !== null && amountTypeRadio.checked) donationAmount.value = val;
+        quickBtns.forEach(b => b.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
 
-    // ----- PRAYER TIMES (local calculation – kept for completeness) -----
-    function getPrayerTimes() {
-      const now = new Date();
-      const month = now.getMonth();
-      const seasonalOffset = Math.sin((month - 3) * 0.5) * 25; 
-      const baseTimes = {
-        fajr: { h: 4, m: 42 }, sunrise: { h: 5, m: 58 },
-        dhuhr: { h: 12, m: 32 }, asr: { h: 15, m: 50 },
-        maghrib: { h: 18, m: 50 }, isha: { h: 19, m: 58 }
-      };
-      const times = {};
-      for (const [key, time] of Object.entries(baseTimes)) {
-        let totalMin = time.h * 60 + time.m + seasonalOffset;
-        if (totalMin < 0) totalMin += 1440;
-        if (totalMin >= 1440) totalMin -= 1440;
-        const h = Math.floor(totalMin / 60);
-        const m = Math.floor(totalMin % 60);
-        times[key] = {
-          h, m,
-          display: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`,
-          totalMin
-        };
+    addDonationBtn.addEventListener('click', addDonationItem);
+
+    printBtn.addEventListener('click', function() {
+      if (invoiceData.length === 0) { alert('No items to print.'); return; }
+      const receiptBody = document.getElementById('receiptBody');
+      const receiptTotal = document.getElementById('receiptTotal');
+      const receiptNumber = document.getElementById('receiptNumber');
+      const receiptDate = document.getElementById('receiptDate');
+      receiptNumber.textContent = '#' + String(Date.now()).slice(-6);
+      receiptDate.textContent = new Date().toLocaleString('en-US', { hour12: true });
+      let bodyHtml = '', total = 0;
+      invoiceData.forEach(item => {
+        const amt = Number(item.amount) || 0;
+        total += amt;
+        bodyHtml += `<div class="flex justify-between text-xs"><span>${item.label}</span><span>${formatCurrency(amt)}</span></div>`;
+        if (item.details) bodyHtml += `<div class="text-[10px] text-slate-500 pl-1 -mt-0.5">${item.details}</div>`;
+      });
+      receiptBody.innerHTML = bodyHtml;
+      receiptTotal.textContent = formatCurrency(total);
+      setTimeout(() => { window.print(); }, 100);
+    });
+
+    window.addEventListener('storage', function(e) {
+      if (e.key === 'darkMode') {
+        if (e.newValue === 'true') document.body.classList.add('dark');
+        else document.body.classList.remove('dark');
       }
-      return times;
-    }
+      if (e.key === 'lang') {
+        if (e.newValue === 'en' || e.newValue === 'ur') {
+          currentLang = e.newValue;
+          applyLanguage();
+        }
+      }
+    });
 
-    // (keep prayer times for reference – no UI elements for them in this version, but we keep the function)
-    // We don't have prayer time UI elements, so we skip the update.
-
-    // ----- INIT -----
-    fetchIslamicDate();
-    // Refresh every 5 minutes (API data doesn't change often, but good practice)
-    setInterval(fetchIslamicDate, 300000);
-
-    // Also update clock every minute
-    setInterval(updateClock, 60000);
+    // ─── INIT ───
+    updateInvoiceUI();
+    document.querySelector('.quick-btn')?.classList.add('active');
+    updatePaymentMethods();
+    applyLanguage();
   })();
 </script>
 

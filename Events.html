@@ -3,199 +3,115 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5">
-  <title>JQN · Event Booking</title>
-  <!-- Tailwind + Google Fonts (Inter) -->
+  <title>JQN · Events</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-  <!-- Font Awesome 6 (free) -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <style>
-    * { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
-    body { background: #f1f5f9; }
-    .toggle-group label {
-      cursor: pointer;
-      transition: all 0.15s;
+    /* ─── all CSS unchanged ─── */
+    * { 
+      font-family: 'Inter', system-ui, -apple-system, sans-serif; 
     }
-    .toggle-group input:checked + label {
-      background: #065f46;
-      color: white;
-      border-color: #065f46;
+    body { 
+      margin: 0; 
+      background: var(--bg-page); 
+      color: var(--text-primary); 
+      transition: background-color 0.2s ease, color 0.2s ease, 
+      border-color 0.2s ease; 
     }
-    .toggle-group input + label {
-      background: white;
-      color: #334155;
-      border: 1px solid #d1d5db;
-    }
-    .occasion-radio-group label {
-      padding: 0.4rem 1rem;
-      border-radius: 9999px;
-      border: 1px solid #d1d5db;
-      background: white;
-      transition: 0.1s;
-      cursor: pointer;
-    }
-    .occasion-radio-group input:checked + label {
-      background: #065f46;
-      color: white;
-      border-color: #065f46;
-    }
-    .niyaz-radio-group label {
-      padding: 0.4rem 1.2rem;
-      border-radius: 9999px;
-      border: 1px solid #d1d5db;
-      background: white;
-      transition: 0.1s;
-      cursor: pointer;
-      font-size: 0.875rem;
-    }
-    .niyaz-radio-group input:checked + label {
-      background: #065f46;
-      color: white;
-      border-color: #065f46;
-    }
-    .invoice-line { display: flex; justify-content: space-between; padding: 0.2rem 0; border-bottom: 1px dashed #e2e8f0; }
+    :root { 
+      --bg-page: #f4f6fa; 
+      --bg-card: #ffffff; 
+      --bg-card-hover: #f0f2f6; 
+      --bg-switch: #d0d7e0; 
+      --bg-switch-active: #2d7aff; 
+      --text-primary: #1a2639; 
+      --text-secondary: #3d4a5c; 
+      --text-muted: #6b7a8f; 
+      --border-light: #dce2ec; 
+      --shadow-card: 0 12px 30px rgba(0,0,0,0.06); 
+      --shadow-switch: 0 2px 6px rgba(0,0,0,0.08); 
+      --icon-color: #2d7aff; 
+      --accent-soft: #e9edf5; 
+      --radius-lg: 24px; --radius-md: 16px; --radius-sm: 12px; --sidebar-bg: #ffffff; --sidebar-border: #dce2ec; --sidebar-text: #64748b; --sidebar-hover: #1e293b; --sidebar-active-bg: #ecfdf3; --sidebar-active-text: #047857; --sidebar-icon: #94a3b8; }
+    body.dark { --bg-page: #12161f; --bg-card: #1e2533; --bg-card-hover: #2a3244; --bg-switch: #3a4359; --bg-switch-active: #4b7aff; --text-primary: #eef2f9; --text-secondary: #bdc7dc; --text-muted: #8693aa; --border-light: #2e374a; --shadow-card: 0 12px 30px rgba(0,0,0,0.5); --shadow-switch: 0 2px 8px rgba(0,0,0,0.6); --icon-color: #7b9cff; --accent-soft: #252f41; --sidebar-bg: #1e2533; --sidebar-border: #2e374a; --sidebar-text: #9aa4bc; --sidebar-hover: #eef2f9; --sidebar-active-bg: #1e2a3a; --sidebar-active-text: #7b9cff; --sidebar-icon: #6b7f9e; }
+    .sidebar { width: 80px; background: var(--sidebar-bg); box-shadow: 0 4px 20px rgba(0,0,0,0.04); display: flex; flex-direction: column; align-items: center; padding: 1.5rem 0; border-right: 1px solid var(--sidebar-border); flex-shrink: 0; height: 100vh; position: sticky; top: 0; transition: background 0.2s, border-color 0.2s; }
+    .sidebar .brand { color: var(--sidebar-active-text); font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 1.2rem; cursor: pointer; }
+    .sidebar nav { display: flex; flex-direction: column; align-items: center; gap: 1.5rem; flex: 1; }
+    .sidebar nav a { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--sidebar-text); font-size: 0.8rem; transition: color 0.2s, background 0.2s; padding: 0.4rem 0.2rem; border-radius: 12px; width: 100%; text-align: center; }
+    .sidebar nav a i { font-size: 1.6rem; margin-bottom: 4px; color: var(--sidebar-icon); transition: color 0.2s; }
+    .sidebar nav a span { font-size: 11px; font-weight: 500; letter-spacing: 0.01em; }
+    .sidebar nav a:hover { color: var(--sidebar-hover); }
+    .sidebar nav a:hover i { color: var(--sidebar-hover); }
+    .sidebar nav a.active { color: var(--sidebar-active-text); background: var(--sidebar-active-bg); padding: 0.4rem 0.6rem; border-radius: 14px; }
+    .sidebar nav a.active i { color: var(--sidebar-active-text); }
+    .main-content { flex: 1; display: flex; flex-direction: column; background: var(--bg-page); overflow-y: auto; }
+    .top-bar { background: var(--bg-card); border-bottom: 1px solid var(--border-light); padding: 0.75rem 2rem; display: flex; justify-content: space-between; align-items: center; backdrop-filter: blur(4px); flex-wrap: wrap; gap: 0.5rem; }
+    .top-bar h1 { font-size: 1.25rem; font-weight: 600; color: var(--text-primary); }
+    .top-bar h1 .emerald { color: var(--icon-color); }
+    .top-bar .sub { font-size: 0.75rem; color: var(--text-muted); }
+    .top-bar .date-badge { background: var(--accent-soft); color: var(--text-secondary); padding: 0.25rem 1rem; border-radius: 999px; font-size: 0.875rem; border: 1px solid var(--border-light); }
+    .panel-card { background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-light); box-shadow: var(--shadow-card); padding: 1.5rem; }
+    .panel-card .panel-title { color: var(--text-primary); font-weight: 600; font-size: 1.125rem; }
+    .panel-card .panel-title i { color: var(--icon-color); }
+    .panel-card label { color: var(--text-secondary); font-weight: 500; font-size: 0.875rem; }
+    .panel-card input, .panel-card select { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 0.75rem; padding: 0.6rem 1rem; color: var(--text-primary); font-size: 0.875rem; width: 100%; outline: none; transition: border-color 0.2s; }
+    .panel-card input:focus, .panel-card select:focus { border-color: var(--icon-color); box-shadow: 0 0 0 3px rgba(45,122,255,0.15); }
+    .btn-primary { background: #065f46; color: white; padding: 0.6rem 1.5rem; border-radius: 0.75rem; font-weight: 500; transition: background 0.2s; border: none; cursor: pointer; }
+    .btn-primary:hover { background: #047857; }
+    body.dark .btn-primary { background: #0d7a5a; }
+    body.dark .btn-primary:hover { background: #0a6b4a; }
     .receipt-print { display: none; }
-    .calendar-day {
-      transition: all 0.15s;
-      cursor: pointer;
-      min-height: 44px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      border-radius: 0.5rem;
-    }
-    .calendar-day:hover {
-      background: #d1fae5;
-      transform: scale(1.02);
-    }
-    .calendar-day.today {
-      background: #065f46;
-      color: white;
-      font-weight: 600;
-    }
-    .calendar-day.today .hijri-date {
-      color: #a7f3d0;
-    }
-    .calendar-day.other-month {
-      color: #94a3b8;
-    }
-    .calendar-day.other-month .hijri-date {
-      color: #cbd5e1;
-    }
-    .calendar-day.selected {
-      background: #34d399;
-      color: white;
-      font-weight: 600;
-    }
-    .calendar-day.selected .hijri-date {
-      color: #f0fdf4;
-    }
-    .hijri-date {
-      font-size: 8px;
-      color: #94a3b8;
-      margin-top: 1px;
-      line-height: 1;
-    }
-    .calendar-day.today .hijri-date {
-      color: #a7f3d0;
-    }
-    .payment-radio-group label {
-      padding: 0.3rem 1rem;
-      border-radius: 9999px;
-      border: 1px solid #d1d5db;
-      background: white;
-      transition: 0.1s;
-      cursor: pointer;
-      font-size: 0.8rem;
-    }
-    .payment-radio-group input:checked + label {
-      background: #065f46;
-      color: white;
-      border-color: #065f46;
-    }
-    @media print {
-      body * { visibility: hidden; }
-      .receipt-print, .receipt-print * { visibility: visible; }
-      .receipt-print { 
-        display: block; 
-        position: fixed; 
-        left: 0; top: 0; 
-        width: 80mm; 
-        background: white;
-        padding: 0.5rem 0.25rem;
-        font-size: 12px;
-        box-shadow: none;
-      }
-      .receipt-print .receipt-inner { padding: 0.25rem; }
-      .no-print { display: none !important; }
-    }
+    @media print { body * { visibility: hidden; } .receipt-print, .receipt-print * { visibility: visible; } .receipt-print { display: block; position: fixed; left: 0; top: 0; width: 80mm; background: white; padding: 0.5rem 0.25rem; font-size: 12px; box-shadow: none; } .receipt-print .receipt-inner { padding: 0.25rem; } .no-print { display: none !important; } }
+    @media (max-width: 700px) { .sidebar { width: 68px; padding: 1rem 0; } .sidebar .brand { font-size: 1.2rem; } .sidebar nav a i { font-size: 1.3rem; } .sidebar nav a span { font-size: 9px; } }
+    @media (max-width: 550px) { .sidebar { width: 60px; } .sidebar nav a i { font-size: 1.1rem; } .sidebar nav a span { display: none; } .top-bar { padding: 0.5rem 1rem; flex-direction: column; align-items: stretch; } .top-bar .flex { flex-wrap: wrap; justify-content: center; } .flex-1 .flex { flex-direction: column; } .w-80 { width: 100%; } }
+
+    /* Calendar styles */
+    .calendar-day { cursor: pointer; transition: all 0.15s; }
+    .calendar-day:hover { background: var(--accent-soft); }
+    .calendar-day.today { background: #d1fae5; color: #065f46; font-weight: 600; border-radius: 8px; }
+    body.dark .calendar-day.today { background: #1a3a2a; color: #6ee7b7; }
+    .calendar-day.other-month { color: var(--text-muted); opacity: 0.4; }
+    .calendar-day.selected { background: var(--icon-color); color: white; border-radius: 8px; }
+    .calendar-day .hijri-date { font-size: 0.6rem; opacity: 0.6; }
+    .toggle-group label { padding: 0.4rem 1.2rem; border-radius: 999px; border: 1px solid var(--border-light); background: var(--bg-card); transition: all 0.15s; cursor: pointer; }
+    .toggle-group input:checked + label { background: var(--icon-color); color: white; border-color: var(--icon-color); }
+    body.dark .toggle-group input:checked + label { background: #4b7aff; }
+    .occasion-radio-group label, .niyaz-radio-group label, .payment-radio-group label { padding: 0.3rem 1rem; border-radius: 999px; border: 1px solid var(--border-light); background: var(--bg-card); transition: all 0.15s; cursor: pointer; }
+    .occasion-radio-group input:checked + label, .niyaz-radio-group input:checked + label, .payment-radio-group input:checked + label { background: var(--icon-color); color: white; border-color: var(--icon-color); }
+    body.dark .occasion-radio-group input:checked + label, body.dark .niyaz-radio-group input:checked + label, body.dark .payment-radio-group input:checked + label { background: #4b7aff; }
+    .invoice-line { display: flex; justify-content: space-between; padding: 0.15rem 0; border-bottom: 1px dashed var(--border-light); }
+    .invoice-line.details { font-size: 0.6rem; color: var(--text-muted); border-bottom: none; padding-left: 0.5rem; }
   </style>
 </head>
-<body class="antialiased text-slate-700">
+<body>
 
 <div class="flex h-screen overflow-hidden">
-  <!-- ========== SIDEBAR ========== -->
-  <aside class="w-20 bg-white shadow-lg flex flex-col items-center py-6 space-y-8 border-r border-slate-200/60 no-print">
-    <div class="text-emerald-700 text-2xl font-bold tracking-tight">JQN</div>
-    <nav class="flex flex-col items-center space-y-6 text-slate-400">
-      <a href="dashboard.html" class="hover:text-slate-600 text-center"><i class="fas fa-chart-pie text-2xl"></i><span class="block text-[11px] font-medium mt-1">Dashboard</span></a>
-      <a href="Index.html" class="hover:text-slate-600 text-center"><i class="fas fa-hand-holding-heart text-2xl"></i><span class="block text-[11px] font-medium mt-1">Donation</span></a>
-      <a href="Events.html" class="text-emerald-700 bg-emerald-50 p-2 rounded-xl text-center"><i class="fas fa-calendar-alt text-2xl"></i><span class="block text-[11px] font-medium mt-1 text-emerald-800">Events</span></a>
-      <a href="reprots.html" class="hover:text-slate-600 text-center"><i class="fas fa-chart-bar text-2xl"></i><span class="block text-[11px] font-medium mt-1">Reports</span></a>
+  <!-- SIDEBAR -->
+  <aside class="sidebar no-print">
+    <div class="brand">JQN</div>
+    <nav>
+      <a href="Index.html"><i class="fas fa-chart-pie"></i><span data-i18n="sidebarDashboard">Dashboard</span></a>
+      <a href="dashboard.html"><i class="fas fa-hand-holding-heart"></i><span data-i18n="sidebarDonation">Donation</span></a>
+      <a href="Events.html" class="active"><i class="fas fa-calendar-alt"></i><span data-i18n="sidebarEvents">Events</span></a>
+      <a href="reprots.html"><i class="fas fa-chart-bar"></i><span data-i18n="sidebarReports">Reports</span></a>
+      <a href="Classroom.html"><i class="fas fa-users"></i><span data-i18n="sidebarClassroom">Classroom</span></a>
+      <a href="JQNVolunteer.html"><i class="fas fa-hands-helping"></i><span data-i18n="sidebarVolunteers">Volunteers</span></a>
+      <a href="Asset.html"><i class="fas fa-boxes"></i><span data-i18n="sidebarAssets">Assets</span></a>
+      <a href="settings.html"><i class="fas fa-cog"></i><span data-i18n="sidebarSettings">Settings</span></a>
     </nav>
-    <div class="mt-auto text-slate-300 text-xs"><i class="fas fa-cog"></i></div>
   </aside>
 
-  <!-- ========== MAIN CONTENT ========== -->
-  <div class="flex-1 flex flex-col overflow-y-auto">
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
     <!-- TOP BAR -->
-    <header class="bg-white/80 backdrop-blur-sm border-b border-slate-200/60 px-8 py-3 flex justify-between items-center no-print">
+    <div class="top-bar no-print">
       <div>
-        <h1 class="text-xl font-semibold text-slate-800">JQN · <span class="text-emerald-700">Events</span></h1>
-        <p class="text-xs text-slate-400">Imambargah · Shia Mosque</p>
+        <h1><span data-i18n="headerJQN">JQN · </span><span class="emerald" data-i18n="headerEvents">Events</span></h1>
+        <div class="sub" data-i18n="headerSub">Imambargah · Shia Mosque</div>
       </div>
       <div class="flex items-center gap-4">
-        <span class="text-sm text-slate-500 bg-slate-100 px-3 py-1 rounded-full"><i class="far fa-calendar-alt mr-2"></i><span id="currentDateTime"></span></span>
-      </div>
-    </header>
-
-    <!-- ====== ISLAMIC CALENDAR (dynamic, not fixed) ====== -->
-    <div class="bg-white border-b border-slate-200/60 px-6 py-4 shadow-sm no-print">
-      <div class="flex items-center justify-between mb-3">
-        <div class="flex items-center gap-4">
-          <button id="prevMonth" class="p-2 hover:bg-emerald-50 rounded-lg transition">
-            <i class="fas fa-chevron-left text-emerald-600"></i>
-          </button>
-          <h2 class="text-xl font-bold text-slate-800" id="calendarTitle">Loading...</h2>
-          <button id="nextMonth" class="p-2 hover:bg-emerald-50 rounded-lg transition">
-            <i class="fas fa-chevron-right text-emerald-600"></i>
-          </button>
-        </div>
-        <div class="flex items-center gap-3 text-sm">
-          <span class="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">
-            <i class="fas fa-moon mr-1"></i> <span id="hijriMonthYear">--</span>
-          </span>
-          <span class="text-slate-400">|</span>
-          <span class="text-slate-500" id="gregorianDate">--</span>
-        </div>
-      </div>
-      
-      <!-- Calendar Grid -->
-      <div class="grid grid-cols-7 gap-1 text-center">
-        <!-- Day headers -->
-        <div class="text-xs font-medium text-slate-400 py-1">Sun</div>
-        <div class="text-xs font-medium text-slate-400 py-1">Mon</div>
-        <div class="text-xs font-medium text-slate-400 py-1">Tue</div>
-        <div class="text-xs font-medium text-slate-400 py-1">Wed</div>
-        <div class="text-xs font-medium text-slate-400 py-1">Thu</div>
-        <div class="text-xs font-medium text-slate-400 py-1">Fri</div>
-        <div class="text-xs font-medium text-slate-400 py-1">Sat</div>
-        
-        <!-- Calendar days -->
-        <div id="calendarDays" class="col-span-7 grid grid-cols-7 gap-1">
-          <!-- Generated by JavaScript -->
-        </div>
+        <span class="date-badge"><i class="far fa-calendar-alt mr-2"></i><span id="currentDateTime"></span></span>
       </div>
     </div>
 
@@ -204,89 +120,128 @@
       <!-- LEFT COLUMN -->
       <div class="flex-1 space-y-6">
 
+        <!-- ====== ISLAMIC CALENDAR ====== -->
+        <div class="panel-card">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-4">
+              <button id="prevMonth" class="p-2 hover:bg-emerald-50 rounded-lg transition"><i class="fas fa-chevron-left text-emerald-600"></i></button>
+              <h2 class="text-xl font-bold" id="calendarTitle" style="color: var(--text-primary);">Loading...</h2>
+              <button id="nextMonth" class="p-2 hover:bg-emerald-50 rounded-lg transition"><i class="fas fa-chevron-right text-emerald-600"></i></button>
+            </div>
+            <div class="flex items-center gap-3 text-sm">
+              <span class="bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">
+                <i class="fas fa-moon mr-1"></i> <span id="hijriMonthYear">--</span>
+              </span>
+              <span class="text-slate-400">|</span>
+              <span class="text-slate-500" id="gregorianDate">--</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center">
+            <div class="text-xs font-medium text-slate-400 py-1" data-i18n="daySun">Sun</div>
+            <div class="text-xs font-medium text-slate-400 py-1" data-i18n="dayMon">Mon</div>
+            <div class="text-xs font-medium text-slate-400 py-1" data-i18n="dayTue">Tue</div>
+            <div class="text-xs font-medium text-slate-400 py-1" data-i18n="dayWed">Wed</div>
+            <div class="text-xs font-medium text-slate-400 py-1" data-i18n="dayThu">Thu</div>
+            <div class="text-xs font-medium text-slate-400 py-1" data-i18n="dayFri">Fri</div>
+            <div class="text-xs font-medium text-slate-400 py-1" data-i18n="daySat">Sat</div>
+            <div id="calendarDays" class="col-span-7 grid grid-cols-7 gap-1">
+              <!-- Generated by JavaScript -->
+            </div>
+          </div>
+        </div>
+
         <!-- ====== EVENT BOOKING ====== -->
-        <div id="eventPanel" class="bg-white rounded-2xl shadow-sm border border-slate-200/60 p-6 space-y-5">
-          <h2 class="text-lg font-semibold text-slate-800 flex items-center gap-2"><i class="fas fa-calendar-check text-emerald-600"></i> Event Booking</h2>
-          
+        <div id="eventPanel" class="panel-card space-y-5">
+          <h2 class="panel-title"><i class="fas fa-calendar-check mr-2"></i> <span data-i18n="eventBookingTitle">Event Booking</span></h2>
+
           <!-- Event Type Toggle -->
           <div class="flex gap-4 toggle-group">
             <input type="radio" name="eventType" id="majlis" value="Majlis" checked class="hidden">
-            <label for="majlis" class="px-6 py-2 rounded-xl border text-sm font-medium cursor-pointer">Majlis</label>
+            <label for="majlis" class="text-sm font-medium cursor-pointer"><span data-i18n="typeMajlis">Majlis</span></label>
             <input type="radio" name="eventType" id="jashan" value="Jashan" class="hidden">
-            <label for="jashan" class="px-6 py-2 rounded-xl border text-sm font-medium cursor-pointer">Jashan</label>
+            <label for="jashan" class="text-sm font-medium cursor-pointer"><span data-i18n="typeJashan">Jashan</span></label>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- Organizer (this becomes the donor) -->
             <div>
-              <label class="block text-sm font-medium text-slate-600">Organizer <span class="text-red-500">*</span></label>
-              <input type="text" id="organizerName" placeholder="Ali Raza" class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
-              <p class="text-xs text-slate-400 mt-1">This will be recorded as the donor</p>
-            </div>
-            <!-- Zakir/Speaker (separate) -->
-            <div>
-              <label class="block text-sm font-medium text-slate-600">Zakir / Speaker</label>
-              <input type="text" id="speakerName" placeholder="Maulana XYZ" class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+              <label class="block text-sm font-medium" data-i18n="organizerLabel">Organizer <span class="text-red-500">*</span></label>
+              <input type="text" id="organizerName" data-i18n-placeholder="organizerPlaceholder" placeholder="Ali Raza" class="mt-1 w-full">
+              <p class="text-xs text-slate-400 mt-1" data-i18n="organizerNote">This will be recorded as the donor</p>
             </div>
             <div>
-              <label class="block text-sm font-medium text-slate-600">Occasion</label>
-              <div id="occasionContainer" class="occasion-radio-group flex flex-wrap gap-2 mt-1">
-                <!-- Dynamic options based on event type -->
+              <label class="block text-sm font-medium" data-i18n="speakerLabel">Zakir / Speaker</label>
+              <input type="text" id="speakerName" data-i18n-placeholder="speakerPlaceholder" placeholder="Maulana XYZ" class="mt-1 w-full">
+            </div>
+            <!-- REPLACED Occasion with Type (Male/Female/Both) -->
+            <div>
+              <label class="block text-sm font-medium" data-i18n="typeLabel">Type</label>
+              <div id="typeContainer" class="occasion-radio-group flex flex-wrap gap-2 mt-1">
+                <input type="radio" name="typeRadio" id="typeMale" value="Male" checked class="hidden">
+                <label for="typeMale" class="text-sm">Male</label>
+                <input type="radio" name="typeRadio" id="typeFemale" value="Female" class="hidden">
+                <label for="typeFemale" class="text-sm">Female</label>
+                <input type="radio" name="typeRadio" id="typeBoth" value="Both" class="hidden">
+                <label for="typeBoth" class="text-sm">Both</label>
               </div>
             </div>
             <div>
-              <label class="block text-sm font-medium text-slate-600">Date</label>
-              <input type="date" id="eventDate" class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
-              <p class="text-xs text-slate-400 mt-1">Click a date on the calendar above</p>
+              <label class="block text-sm font-medium" data-i18n="dateLabel">Date</label>
+              <input type="date" id="eventDate" class="mt-1 w-full">
+              <p class="text-xs text-slate-400 mt-1" data-i18n="dateNote">Click a date on the calendar above</p>
+            </div>
+            <!-- Time Slot: start & end -->
+            <div>
+              <label class="block text-sm font-medium" data-i18n="startTimeLabel">Start Time</label>
+              <input type="time" id="startTime" class="mt-1 w-full" value="19:00">
             </div>
             <div>
-              <label class="block text-sm font-medium text-slate-600">Time Slot</label>
-              <input type="text" id="timeSlot" placeholder="7:00 PM - 9:00 PM" class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+              <label class="block text-sm font-medium" data-i18n="endTimeLabel">End Time</label>
+              <input type="time" id="endTime" class="mt-1 w-full" value="21:00">
             </div>
             <div>
-              <label class="block text-sm font-medium text-slate-600">Event Amount (PKR)</label>
-              <input type="number" id="eventAmount" value="500" class="mt-1 w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:ring-2 focus:ring-emerald-300 outline-none">
+              <label class="block text-sm font-medium" data-i18n="amountLabel">Event Amount (PKR)</label>
+              <input type="number" id="eventAmount" value="500" class="mt-1 w-full">
             </div>
           </div>
 
-          <!-- Payment Method (Cash / Card) -->
+          <!-- Payment Method -->
           <div>
-            <label class="block text-sm font-medium text-slate-600 mb-1">Payment Method</label>
+            <label class="block text-sm font-medium mb-1" data-i18n="paymentLabel">Payment Method</label>
             <div class="payment-radio-group flex flex-wrap gap-3">
               <input type="radio" name="paymentMethod" id="pmCash" value="Cash" checked class="hidden">
-              <label for="pmCash" class="text-sm">Cash</label>
-              <input type="radio" name="paymentMethod" id="pmCard" value="Card" class="hidden">
-              <label for="pmCard" class="text-sm">Card</label>
+              <label for="pmCash" class="text-sm"><span data-i18n="payCash">Cash</span></label>
+              <input type="radio" name="paymentMethod" id="pmBank" value="Bank Transfer" class="hidden">
+              <label for="pmBank" class="text-sm"><span data-i18n="payBank">Bank transfer</span></label>
             </div>
           </div>
 
-          <!-- Niyaz Distribution Responsibility -->
+          <!-- Niyaz Distribution -->
           <div>
-            <h4 class="text-sm font-semibold text-slate-700 mb-2">Niyaz Distribution Responsibility</h4>
+            <h4 class="text-sm font-semibold text-slate-700 mb-2" data-i18n="niyazTitle">Niyaz Distribution Responsibility</h4>
             <div class="niyaz-radio-group flex flex-wrap gap-4">
               <input type="radio" name="niyazResponsibility" id="niyazJQN" value="JQN" checked class="hidden">
-              <label for="niyazJQN" class="text-sm">JQN (Imambarga)</label>
+              <label for="niyazJQN" class="text-sm"><span data-i18n="niyazJQNLabel">JQN (Imambarga)</span></label>
               <input type="radio" name="niyazResponsibility" id="niyazHost" value="Host" class="hidden">
-              <label for="niyazHost" class="text-sm">Me (Host booking)</label>
+              <label for="niyazHost" class="text-sm"><span data-i18n="niyazHostLabel">Me (Host booking)</span></label>
             </div>
           </div>
 
-          <button id="addEventBtn" class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-2.5 rounded-xl text-sm font-medium transition shadow-sm flex items-center gap-2"><i class="fas fa-plus-circle"></i> Add Event Booking</button>
+          <button id="addEventBtn" class="btn-primary flex items-center gap-2"><i class="fas fa-plus-circle"></i> <span data-i18n="addBtnText">Add Event Booking</span></button>
         </div>
       </div>
 
       <!-- ========== RIGHT COLUMN: INVOICE ========== -->
       <aside class="w-80 flex-shrink-0 no-print">
-        <div class="sticky top-6 bg-white rounded-2xl shadow-lg border border-slate-200/60 p-5 space-y-4">
-          <h3 class="font-semibold text-slate-700 flex items-center gap-2"><i class="fas fa-receipt text-emerald-600"></i> Current Transaction</h3>
+        <div class="sticky top-6 panel-card space-y-4">
+          <h3 class="font-semibold flex items-center gap-2 text-slate-700"><i class="fas fa-receipt text-emerald-600"></i> <span data-i18n="invoiceTitle">Current Transaction</span></h3>
           <div id="invoiceItems" class="space-y-1 text-sm max-h-64 overflow-y-auto">
-            <div class="text-slate-400 text-xs">No items added yet.</div>
+            <div class="text-slate-400 text-xs" data-i18n="noItemsMsg">No items added yet.</div>
           </div>
           <div class="border-t border-slate-200 pt-3">
-            <div class="flex justify-between font-medium"><span>Total</span><span id="invoiceTotal" class="text-emerald-700">₨ 0.00</span></div>
+            <div class="flex justify-between font-medium"><span data-i18n="totalLabel">Total</span><span id="invoiceTotal" class="text-emerald-700">₨ 0.00</span></div>
           </div>
-          <button id="printReceiptBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-semibold shadow-md transition flex items-center justify-center gap-2"><i class="fas fa-print"></i> Print Receipt & Finalize</button>
-          <p class="text-[10px] text-slate-400 text-center">thermal 80mm · receipt auto-format</p>
+          <button id="printReceiptBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-semibold shadow-md transition flex items-center justify-center gap-2"><i class="fas fa-print"></i> <span data-i18n="printBtnText">Print Receipt &amp; Finalize</span></button>
+          <p class="text-[10px] text-slate-400 text-center" data-i18n="thermalNote">thermal 80mm · receipt auto-format</p>
         </div>
       </aside>
     </div>
@@ -311,24 +266,171 @@
   </div>
 </div>
 
-<!-- ====== JAVASCRIPT ====== -->
+<script src="local-data.js"></script>
 <script>
   (function() {
-    // DOM refs
+    'use strict';
+
+    // ─── I18N DICTIONARY ───
+    const i18n = {
+      en: {
+        sidebarDashboard: 'Dashboard',
+        sidebarDonation: 'Donation',
+        sidebarClassroom: 'Classroom',
+        sidebarEvents: 'Events',
+        sidebarReports: 'Reports',
+        sidebarVolunteers: 'Volunteers',
+        sidebarAssets: 'Assets',
+        sidebarSettings: 'Settings',
+        headerJQN: 'JQN · ',
+        headerEvents: 'Events',
+        headerSub: 'Imambargah · Shia Mosque',
+        eventBookingTitle: 'Event Booking',
+        typeMajlis: 'Majlis',
+        typeJashan: 'Jashan',
+        organizerLabel: 'Organizer',
+        organizerPlaceholder: 'Ali Raza',
+        organizerNote: 'This will be recorded as the donor',
+        speakerLabel: 'Zakir / Speaker',
+        speakerPlaceholder: 'Maulana XYZ',
+        typeLabel: 'Type',
+        dateLabel: 'Date',
+        dateNote: 'Click a date on the calendar above',
+        startTimeLabel: 'Start Time',
+        endTimeLabel: 'End Time',
+        amountLabel: 'Event Amount (PKR)',
+        paymentLabel: 'Payment Method',
+        payCash: 'Cash',
+        payBank: 'Bank transfer',
+        niyazTitle: 'Niyaz Distribution Responsibility',
+        niyazJQNLabel: 'JQN (Imambarga)',
+        niyazHostLabel: 'Me (Host booking)',
+        addBtnText: 'Add Event Booking',
+        invoiceTitle: 'Current Transaction',
+        noItemsMsg: 'No items added yet.',
+        totalLabel: 'Total',
+        printBtnText: 'Print Receipt & Finalize',
+        thermalNote: 'thermal 80mm · receipt auto-format',
+        daySun: 'Sun',
+        dayMon: 'Mon',
+        dayTue: 'Tue',
+        dayWed: 'Wed',
+        dayThu: 'Thu',
+        dayFri: 'Fri',
+        daySat: 'Sat',
+        msgAmountRequired: 'Please enter a valid event amount.',
+        msgOrganizerRequired: 'Please enter the organizer name.',
+        toastEventSaved: 'Event saved locally in this browser.',
+        toastServerError: 'Server error. Please try again.'
+      },
+      ur: {
+        sidebarDashboard: 'ڈیش بورڈ',
+        sidebarDonation: 'عطیہ',
+        sidebarClassroom: 'کلاس روم',
+        sidebarEvents: 'ایونٹس',
+        sidebarReports: 'رپورٹس',
+        sidebarVolunteers: 'رضاکار',
+        sidebarAssets: 'اثاثے',
+        sidebarSettings: 'ترتیبات',
+        headerJQN: 'جے کیو این · ',
+        headerEvents: 'ایونٹس',
+        headerSub: 'امام بارگاہ · شیعہ مسجد',
+        eventBookingTitle: 'ایونٹ بکنگ',
+        typeMajlis: 'مجلس',
+        typeJashan: 'جشن',
+        organizerLabel: 'منتظم',
+        organizerPlaceholder: 'علی رضا',
+        organizerNote: 'یہ عطیہ دہندہ کے طور پر ریکارڈ کیا جائے گا',
+        speakerLabel: 'ذاکر / اسپیکر',
+        speakerPlaceholder: 'مولانا ایکس وائی زیڈ',
+        typeLabel: 'قسم',
+        dateLabel: 'تاریخ',
+        dateNote: 'اوپر کیلنڈر پر ایک تاریخ پر کلک کریں',
+        startTimeLabel: 'شروع کا وقت',
+        endTimeLabel: 'اختتامی وقت',
+        amountLabel: 'ایونٹ کی رقم (روپے)',
+        paymentLabel: 'ادائیگی کا طریقہ',
+        payCash: 'نقد',
+        payBank: 'بینک ٹرانسفر',
+        niyazTitle: 'نیاز کی تقسیم کی ذمہ داری',
+        niyazJQNLabel: 'جے کیو این (امام بارگا)',
+        niyazHostLabel: 'میں (میزبان بکنگ)',
+        addBtnText: 'ایونٹ بکنگ شامل کریں',
+        invoiceTitle: 'موجودہ ٹرانزیکشن',
+        noItemsMsg: 'ابھی تک کوئی آئٹم شامل نہیں کیا گیا۔',
+        totalLabel: 'کل',
+        printBtnText: 'رسید پرنٹ کریں اور حتمی کریں',
+        thermalNote: 'تھرمل 80mm · رسید خودکار فارمیٹ',
+        daySun: 'اتوار',
+        dayMon: 'پیر',
+        dayTue: 'منگل',
+        dayWed: 'بدھ',
+        dayThu: 'جمعرات',
+        dayFri: 'جمعہ',
+        daySat: 'ہفتہ',
+        msgAmountRequired: 'براہ کرم ایک درست ایونٹ کی رقم درج کریں۔',
+        msgOrganizerRequired: 'براہ کرم منتظم کا نام درج کریں۔',
+        toastEventSaved: 'ایونٹ ڈیٹا بیس میں محفوظ ہو گیا۔',
+        toastServerError: 'سرور کی خرابی۔ براہ کرم دوبارہ کوشش کریں۔'
+      }
+    };
+
+    // ─── STATE ───
+    let currentLang = localStorage.getItem('lang') || 'en';
+    if (localStorage.getItem('darkMode') === 'true') {
+      document.body.classList.add('dark');
+    }
+
+    // Read calendar offset from localStorage – default to -1
+    const savedOffset = localStorage.getItem('calendarOffset');
+    const calendarOffset = savedOffset !== null ? parseInt(savedOffset) : -1;
+
+    function t(key) {
+      return i18n[currentLang]?.[key] || i18n.en[key] || key;
+    }
+
+    // ─── APPLY LANGUAGE ───
+    function applyLanguage() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[currentLang]?.[key] !== undefined) {
+          el.textContent = i18n[currentLang][key];
+        }
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (i18n[currentLang]?.[key] !== undefined) {
+          el.placeholder = i18n[currentLang][key];
+        }
+      });
+      const noItems = document.querySelector('#invoiceItems [data-i18n="noItemsMsg"]');
+      if (noItems && invoiceData.length === 0) {
+        noItems.textContent = t('noItemsMsg');
+      }
+    }
+
+    // ─── CLOCK ───
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('currentDateTime').textContent = now.toLocaleString('en-US', {
+        month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit'
+      });
+    }
+    updateClock();
+    setInterval(updateClock, 30000);
+
+    // ====== DOM refs ======
     const invoiceItems = document.getElementById('invoiceItems');
     const invoiceTotal = document.getElementById('invoiceTotal');
     const printBtn = document.getElementById('printReceiptBtn');
-
-    // Event form
     const organizerName = document.getElementById('organizerName');
     const speakerName = document.getElementById('speakerName');
     const eventDate = document.getElementById('eventDate');
-    const timeSlot = document.getElementById('timeSlot');
+    const startTime = document.getElementById('startTime');
+    const endTime = document.getElementById('endTime');
     const eventAmount = document.getElementById('eventAmount');
     const addEventBtn = document.getElementById('addEventBtn');
-    const occasionContainer = document.getElementById('occasionContainer');
-
-    // Calendar elements
+    const typeContainer = document.getElementById('typeContainer');
     const calendarDays = document.getElementById('calendarDays');
     const calendarTitle = document.getElementById('calendarTitle');
     const hijriMonthYear = document.getElementById('hijriMonthYear');
@@ -336,31 +438,24 @@
     const prevMonthBtn = document.getElementById('prevMonth');
     const nextMonthBtn = document.getElementById('nextMonth');
 
-    // Data store
     let invoiceData = [];
     let currentDate = new Date();
 
-    // Occasion options
-    const occasionOptions = {
-      Majlis: ['Ayam-e-Aza', 'Majlis-e-Tarahim', 'Majlis-e-Nazar', 'Shahadat'],
-      Jashan: ['Jashn-e-Wiladat', 'Gadeer', 'Mubaheal', 'Eid Milad-un-Nabi']
-    };
-
-    // ====== ISLAMIC CALENDAR ======
+    // ====== ISLAMIC CALENDAR (with offset support) ======
     function getIslamicDate(gregorianDate) {
-      const date = gregorianDate || new Date();
+      const adjustedDate = new Date(gregorianDate);
+      adjustedDate.setDate(adjustedDate.getDate() + calendarOffset);
+
       const refGregorian = new Date(2024, 6, 7);
       const refHijriDay = 1;
       const refHijriMonth = 0;
       const refHijriYear = 1446;
-      const diffTime = date.getTime() - refGregorian.getTime();
+      const diffTime = adjustedDate.getTime() - refGregorian.getTime();
       const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
       const hijriMonths = [30, 29, 30, 29, 30, 29, 30, 29, 30, 29, 30, 29];
-      
       let remainingDays = diffDays + refHijriDay - 1;
       let year = refHijriYear;
       let month = refHijriMonth;
-      
       if (remainingDays < 0) {
         while (remainingDays < 0) {
           month--;
@@ -387,7 +482,6 @@
       const daysInMonth = lastDay.getDate();
       const startDayOfWeek = firstDay.getDay();
       const prevMonthLastDay = new Date(year, month, 0).getDate();
-      
       let html = '';
       for (let i = 0; i < 42; i++) {
         let dayNumber, isOtherMonth = false, isToday = false, dateObj;
@@ -417,7 +511,6 @@
         html += `<div class="${dayClass}" data-date="${dateStr}"><div>${dayNumber}</div><div class="hijri-date">${hijriDate.day}</div></div>`;
       }
       calendarDays.innerHTML = html;
-      
       const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
       calendarTitle.textContent = `${monthNames[month]} ${year}`;
       const firstDate = new Date(year, month, 1);
@@ -425,7 +518,6 @@
       hijriMonthYear.textContent = `${islamicDateObj.month} ${islamicDateObj.year} AH`;
       const today = new Date();
       gregorianDate.textContent = today.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-      
       document.querySelectorAll('.calendar-day:not(.other-month)').forEach(day => {
         day.addEventListener('click', function() {
           const dateStr = this.dataset.date;
@@ -444,30 +536,13 @@
     nextMonthBtn.addEventListener('click', () => changeMonth(1));
 
     // ====== EVENT BOOKING ======
-    function updateOccasionOptions(eventType) {
-      const options = occasionOptions[eventType] || occasionOptions.Majlis;
-      let html = '';
-      options.forEach((opt, index) => {
-        const checked = index === 0 ? 'checked' : '';
-        html += `<input type="radio" name="occasionRadio" id="occ${opt.replace(/\s/g, '')}" value="${opt}" ${checked} class="hidden">
-          <label for="occ${opt.replace(/\s/g, '')}" class="text-sm">${opt}</label>`;
-      });
-      occasionContainer.innerHTML = html;
-    }
-
-    document.querySelectorAll('input[name="eventType"]').forEach(radio => {
-      radio.addEventListener('change', function() {
-        if (this.checked) updateOccasionOptions(this.value);
-      });
-    });
-
     function formatCurrency(amount) {
       return '₨ ' + Number(amount).toFixed(2);
     }
 
     function updateInvoiceUI() {
       if (invoiceData.length === 0) {
-        invoiceItems.innerHTML = '<div class="text-slate-400 text-xs">No items added yet.</div>';
+        invoiceItems.innerHTML = '<div class="text-slate-400 text-xs" data-i18n="noItemsMsg">' + t('noItemsMsg') + '</div>';
         invoiceTotal.textContent = '₨ 0.00';
         return;
       }
@@ -476,7 +551,7 @@
         const amt = Number(item.amount) || 0;
         total += amt;
         html += `<div class="invoice-line text-xs"><span>${item.label}</span><span>${formatCurrency(amt)}</span></div>`;
-        if (item.details) html += `<div class="text-[10px] text-slate-400 pl-2 -mt-0.5">${item.details}</div>`;
+        if (item.details) html += `<div class="invoice-line details">${item.details}</div>`;
       });
       invoiceItems.innerHTML = html;
       invoiceTotal.textContent = formatCurrency(total);
@@ -486,29 +561,29 @@
       const type = document.querySelector('input[name="eventType"]:checked')?.value || 'Majlis';
       const organizer = organizerName.value.trim() || 'TBD';
       const speaker = speakerName.value.trim() || 'TBD';
-      const occRadio = document.querySelector('input[name="occasionRadio"]:checked');
-      const occ = occRadio ? occRadio.value : 'General';
+      const typeRadio = document.querySelector('input[name="typeRadio"]:checked');
+      const eventType = typeRadio ? typeRadio.value : 'Both';
       const date = eventDate.value || 'TBD';
-      const time = timeSlot.value.trim() || 'TBD';
+      const start = startTime.value || '19:00';
+      const end = endTime.value || '21:00';
       const amount = parseFloat(eventAmount.value) || 0;
       const niyazResp = document.querySelector('input[name="niyazResponsibility"]:checked')?.value || 'JQN';
       const paymentMethod = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'Cash';
-      
-      if (amount <= 0) { alert('Please enter a valid event amount.'); return; }
-      if (organizer === 'TBD') { alert('Please enter the organizer name.'); return; }
+
+      if (amount <= 0) { alert(t('msgAmountRequired')); return; }
+      if (organizer === 'TBD') { alert(t('msgOrganizerRequired')); return; }
 
       try {
-        // ⭐ FIX: donor is now the ORGANIZER, not the speaker
         const response = await fetch('/api/transactions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             type: 'Event',
             category: type,
-            donor: organizer,  // ← Changed from 'speaker' to 'organizer'
+            donor: organizer,
             payment: paymentMethod,
             amount,
-            details: `📅 ${occ} · ${date} ${time} · Niyaz: ${niyazResp} · Speaker: ${speaker}`
+            details: `📅 ${eventType} · ${date} ${start}-${end} · Niyaz: ${niyazResp} · Speaker: ${speaker}`
           })
         });
         if (!response.ok) {
@@ -519,13 +594,13 @@
           type: 'event',
           label: `${type} · ${organizer}`,
           amount: amount,
-          details: `📅 ${occ} · ${date} ${time} · Niyaz: ${niyazResp} · ${paymentMethod} · Speaker: ${speaker}`
+          details: `📅 ${eventType} · ${date} ${start}-${end} · Niyaz: ${niyazResp} · ${paymentMethod} · Speaker: ${speaker}`
         });
         updateInvoiceUI();
-        alert('Event saved to the database.');
+        alert(t('toastEventSaved'));
       } catch (error) {
         console.error(error);
-        alert(error.message || 'Could not save event.');
+        alert(error.message || t('toastServerError'));
       }
     }
 
@@ -533,15 +608,13 @@
 
     // Print Receipt
     printBtn.addEventListener('click', function() {
-      if (invoiceData.length === 0) { alert('No items to print.'); return; }
+      if (invoiceData.length === 0) { alert(t('noItemsMsg')); return; }
       const receiptBody = document.getElementById('receiptBody');
       const receiptTotal = document.getElementById('receiptTotal');
       const receiptNumber = document.getElementById('receiptNumber');
       const receiptDate = document.getElementById('receiptDate');
-      
       receiptNumber.textContent = '#' + String(Date.now()).slice(-6);
       receiptDate.textContent = new Date().toLocaleString('en-US', { hour12: true });
-      
       let bodyHtml = '', total = 0;
       invoiceData.forEach(item => {
         const amt = Number(item.amount) || 0;
@@ -551,25 +624,38 @@
       });
       receiptBody.innerHTML = bodyHtml;
       receiptTotal.textContent = formatCurrency(total);
-      
       setTimeout(() => { window.print(); }, 100);
     });
 
-    // Clock
-    function updateClock() {
-      const now = new Date();
-      document.getElementById('currentDateTime').textContent = now.toLocaleString('en-US', { 
-        month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' 
-      });
-    }
-    
-    // Init
-    updateClock();
+    // ─── DARK MODE TOGGLE (via brand double-click) ───
+    document.querySelector('.sidebar .brand').addEventListener('dblclick', function() {
+      const isDark = document.body.classList.toggle('dark');
+      localStorage.setItem('darkMode', isDark ? 'true' : 'false');
+    });
+
+    // ─── STORAGE SYNC (listen for changes from settings.html) ───
+    window.addEventListener('storage', function(e) {
+      if (e.key === 'darkMode') {
+        if (e.newValue === 'true') document.body.classList.add('dark');
+        else document.body.classList.remove('dark');
+      }
+      if (e.key === 'lang') {
+        if (e.newValue === 'en' || e.newValue === 'ur') {
+          currentLang = e.newValue;
+          applyLanguage();
+        }
+      }
+    });
+
+    // ─── INIT ───
     renderCalendar(currentDate.getFullYear(), currentDate.getMonth());
     document.getElementById('eventDate').valueAsDate = new Date();
-    updateOccasionOptions('Majlis');
     updateInvoiceUI();
-    setInterval(updateClock, 30000);
+    applyLanguage();
+
+    console.log('📅 JQN Events loaded.');
+    console.log(`🌐 Language: ${currentLang}`);
+
   })();
 </script>
 

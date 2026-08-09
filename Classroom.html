@@ -1,0 +1,1937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JQN · Classroom</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        /* ─── RESET & THEME ─── */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+        :root {
+            --bg-page: #f4f6fa;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f0f2f6;
+            --bg-switch: #d0d7e0;
+            --bg-switch-active: #2d7aff;
+            --text-primary: #1a2639;
+            --text-secondary: #3d4a5c;
+            --text-muted: #6b7a8f;
+            --border-light: #dce2ec;
+            --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.06);
+            --shadow-switch: 0 2px 6px rgba(0, 0, 0, 0.08);
+            --icon-color: #2d7aff;
+            --accent-soft: #e9edf5;
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --radius-sm: 12px;
+            --sidebar-bg: #ffffff;
+            --sidebar-border: #dce2ec;
+            --sidebar-text: #64748b;
+            --sidebar-hover: #1e293b;
+            --sidebar-active-bg: #ecfdf3;
+            --sidebar-active-text: #047857;
+            --sidebar-icon: #94a3b8;
+            --modal-bg: rgba(0, 0, 0, 0.45);
+            --modal-card: #ffffff;
+            --danger: #e53e3e;
+            --danger-hover: #c53030;
+            --success: #38a169;
+            --success-hover: #2f855a;
+            --input-bg: #f7fafc;
+            --toast-bg: #e53e3e;
+            --toast-text: #ffffff;
+            --table-stripe: #f8fafc;
+            --table-hover: #edf2f7;
+            --badge-bg: #e9edf5;
+        }
+        body.dark {
+            --bg-page: #12161f;
+            --bg-card: #1e2533;
+            --bg-card-hover: #2a3244;
+            --bg-switch: #3a4359;
+            --bg-switch-active: #4b7aff;
+            --text-primary: #eef2f9;
+            --text-secondary: #bdc7dc;
+            --text-muted: #8693aa;
+            --border-light: #2e374a;
+            --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.5);
+            --shadow-switch: 0 2px 8px rgba(0, 0, 0, 0.6);
+            --icon-color: #7b9cff;
+            --accent-soft: #252f41;
+            --sidebar-bg: #1e2533;
+            --sidebar-border: #2e374a;
+            --sidebar-text: #9aa4bc;
+            --sidebar-hover: #eef2f9;
+            --sidebar-active-bg: #1e2a3a;
+            --sidebar-active-text: #7b9cff;
+            --sidebar-icon: #6b7f9e;
+            --modal-bg: rgba(0, 0, 0, 0.7);
+            --modal-card: #1e2533;
+            --danger: #fc8181;
+            --danger-hover: #f56565;
+            --success: #68d391;
+            --success-hover: #48bb78;
+            --input-bg: #2a3244;
+            --toast-bg: #fc8181;
+            --toast-text: #1a1a1a;
+            --table-stripe: #1a212e;
+            --table-hover: #252f41;
+            --badge-bg: #2a3244;
+        }
+        body {
+            background: var(--bg-page);
+            min-height: 100vh;
+            display: flex;
+            align-items: stretch;
+            margin: 0;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        /* ─── SIDEBAR ─── */
+        .sidebar {
+            width: 80px;
+            background: var(--sidebar-bg);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem 0;
+            border-right: 1px solid var(--sidebar-border);
+            flex-shrink: 0;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .sidebar .brand {
+            color: var(--sidebar-active-text);
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.2rem;
+            text-decoration: none;
+        }
+        .sidebar nav {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            flex: 1;
+        }
+        .sidebar nav a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--sidebar-text);
+            font-size: 0.8rem;
+            padding: 0.4rem 0.2rem;
+            border-radius: 12px;
+            width: 100%;
+            text-align: center;
+            transition: color 0.2s, background 0.2s;
+        }
+        .sidebar nav a i {
+            font-size: 1.6rem;
+            margin-bottom: 4px;
+            color: var(--sidebar-icon);
+            transition: color 0.2s;
+        }
+        .sidebar nav a span {
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.01em;
+        }
+        .sidebar nav a:hover {
+            color: var(--sidebar-hover);
+        }
+        .sidebar nav a:hover i {
+            color: var(--sidebar-hover);
+        }
+        .sidebar nav a.active {
+            color: var(--sidebar-active-text);
+            background: var(--sidebar-active-bg);
+            padding: 0.4rem 0.6rem;
+            border-radius: 14px;
+        }
+        .sidebar nav a.active i {
+            color: var(--sidebar-active-text);
+        }
+
+        /* ─── MAIN CONTENT ─── */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-page);
+            overflow-y: auto;
+            transition: background 0.2s;
+        }
+        .top-bar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-light);
+            padding: 0.75rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .top-bar h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .top-bar h1 .emerald {
+            color: var(--icon-color);
+        }
+        .top-bar .sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        .top-bar .date-badge {
+            background: var(--accent-soft);
+            color: var(--text-secondary);
+            padding: 0.25rem 1rem;
+            border-radius: 999px;
+            font-size: 0.875rem;
+            border: 1px solid var(--border-light);
+            transition: background 0.2s, color 0.2s, border-color 0.2s;
+        }
+        .top-bar .flex {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .refresh-small {
+            background: none;
+            border: none;
+            color: var(--icon-color);
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 0 4px;
+            transition: transform 0.3s;
+        }
+        .refresh-small:hover {
+            transform: rotate(180deg);
+        }
+
+        /* ─── DASHBOARD CONTENT ─── */
+        .dashboard-wrap {
+            max-width: 2000px;
+            width: min(100%, 2000px);
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* ─── CARDS GRID ─── */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+        .dash-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 1.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: var(--shadow-card);
+            position: relative;
+            overflow: hidden;
+        }
+        .dash-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--icon-color);
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.08);
+        }
+        .dash-card .icon {
+            font-size: 2.4rem;
+            color: var(--icon-color);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        .dash-card .label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: block;
+        }
+        .dash-card .desc {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+        .dash-card .badge-count {
+            position: absolute;
+            top: 10px;
+            right: 14px;
+            background: var(--icon-color);
+            color: #fff;
+            font-size: 0.6rem;
+            font-weight: 700;
+            padding: 0.15rem 0.6rem;
+            border-radius: 20px;
+            min-width: 22px;
+        }
+        .dash-card .badge-count.zero {
+            background: var(--text-muted);
+        }
+
+        /* ─── SEARCH BAR ─── */
+        .search-bar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+            flex-wrap: wrap;
+        }
+        .search-bar-wrap .search-input-wrapper {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+        .search-bar-wrap .search-input-wrapper i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        .search-bar-wrap .search-input-wrapper input {
+            width: 100%;
+            padding: 0.6rem 0.9rem 0.6rem 2.5rem;
+            border: 1px solid var(--border-light);
+            border-radius: 40px;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .search-bar-wrap .search-input-wrapper input:focus {
+            border-color: var(--icon-color);
+            box-shadow: 0 0 0 3px rgba(45, 122, 255, 0.12);
+        }
+        .search-bar-wrap .search-input-wrapper input::placeholder {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+        .search-bar-wrap .search-clear-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.3rem 0.6rem;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+        .search-bar-wrap .search-clear-btn:hover {
+            color: var(--text-primary);
+        }
+        .search-bar-wrap .search-count {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            background: var(--accent-soft);
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            border: 1px solid var(--border-light);
+        }
+
+        /* ─── TABLE SECTION ─── */
+        .table-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem 1.2rem 2rem;
+            box-shadow: var(--shadow-card);
+            overflow-x: auto;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin-bottom: 1.2rem;
+        }
+        .table-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        .table-header h3 i {
+            color: var(--icon-color);
+            margin-right: 8px;
+        }
+        .table-header .count-badge {
+            background: var(--accent-soft);
+            padding: 0.2rem 0.9rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-light);
+        }
+        .table-wrap {
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 800px;
+        }
+        thead {
+            background: var(--accent-soft);
+            border-bottom: 2px solid var(--border-light);
+        }
+        th {
+            text-align: left;
+            padding: 0.7rem 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            white-space: nowrap;
+        }
+        td {
+            padding: 0.65rem 0.8rem;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-primary);
+            vertical-align: middle;
+        }
+        tbody tr {
+            transition: background 0.15s;
+        }
+        tbody tr:nth-child(even) {
+            background: var(--table-stripe);
+        }
+        tbody tr:hover {
+            background: var(--table-hover);
+        }
+        tbody tr.hidden-row {
+            display: none;
+        }
+        .empty-table {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 2.5rem 0;
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        /* status badges */
+        .status-badge {
+            display: inline-block;
+            padding: 0.1rem 0.6rem;
+            border-radius: 30px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            text-transform: capitalize;
+        }
+        .status-badge.paid,
+        .status-badge.present {
+            background: #c6f6d5;
+            color: #276749;
+        }
+        .status-badge.unpaid,
+        .status-badge.absent {
+            background: #fed7d7;
+            color: #9b2c2c;
+        }
+        .status-badge.self {
+            background: #bee3f8;
+            color: #2a69ac;
+        }
+        .status-badge.parent {
+            background: #e9d8fd;
+            color: #6b46c1;
+        }
+        .status-badge.jqn {
+            background: #fefcbf;
+            color: #975a16;
+        }
+        body.dark .status-badge.paid,
+        body.dark .status-badge.present {
+            background: #22543d;
+            color: #9ae6b4;
+        }
+        body.dark .status-badge.unpaid,
+        body.dark .status-badge.absent {
+            background: #742a2a;
+            color: #feb2b2;
+        }
+        body.dark .status-badge.self {
+            background: #2a4365;
+            color: #90cdf4;
+        }
+        body.dark .status-badge.parent {
+            background: #44337a;
+            color: #d6bcfa;
+        }
+        body.dark .status-badge.jqn {
+            background: #744210;
+            color: #f6e05e;
+        }
+
+        /* ─── MODALS ─── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--modal-bg);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 1rem;
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.2s ease;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        .modal-box {
+            background: var(--modal-card);
+            border-radius: var(--radius-lg);
+            max-width: 520px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2rem 2rem 1.8rem;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-light);
+            animation: slideUp 0.25s ease;
+        }
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        .modal-box .modal-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .modal-box .modal-title i {
+            color: var(--icon-color);
+        }
+        .modal-box .modal-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 1.2rem;
+        }
+        .modal-box .close-modal {
+            float: right;
+            background: none;
+            border: none;
+            font-size: 1.4rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.2s;
+            line-height: 1;
+        }
+        .modal-box .close-modal:hover {
+            color: var(--danger);
+        }
+        .modal-box .form-group {
+            margin-bottom: 1rem;
+        }
+        .modal-box .form-group label {
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-secondary);
+            margin-bottom: 0.2rem;
+            font-weight: 500;
+        }
+        .modal-box .form-group label .required {
+            color: var(--danger);
+            margin-left: 2px;
+        }
+        .modal-box .form-group input,
+        .modal-box .form-group select,
+        .modal-box .form-group textarea {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 0.5rem 0.9rem;
+            font-family: inherit;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            transition: border-color 0.25s, box-shadow 0.25s;
+            outline: none;
+        }
+        .modal-box .form-group input:focus,
+        .modal-box .form-group select:focus,
+        .modal-box .form-group textarea:focus {
+            border-color: var(--icon-color);
+            box-shadow: 0 0 0 3px rgba(45, 122, 255, 0.12);
+        }
+        .modal-box .form-group textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+        .modal-box .form-group select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7a8f' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            padding-right: 2.5rem;
+            cursor: pointer;
+        }
+        .modal-box .form-group select option {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+        .modal-box .btn-row {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1.2rem;
+            flex-wrap: wrap;
+        }
+        .modal-box .btn-row .btn {
+            flex: 1;
+            min-width: 100px;
+            background: transparent;
+            border: 1px solid var(--border-light);
+            color: var(--text-secondary);
+            padding: 0.5rem 1.8rem;
+            border-radius: 40px;
+            font-family: inherit;
+            font-size: 0.8rem;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-weight: 500;
+            text-align: center;
+        }
+        .modal-box .btn-row .btn:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--icon-color);
+        }
+        .modal-box .btn-row .btn-primary {
+            background: var(--icon-color);
+            border-color: var(--icon-color);
+            color: #fff;
+        }
+        .modal-box .btn-row .btn-primary:hover {
+            background: var(--bg-switch-active);
+            border-color: var(--bg-switch-active);
+            color: #fff;
+        }
+        .modal-box .btn-row .btn-secondary {
+            background: transparent;
+            border-color: var(--border-light);
+            color: var(--text-secondary);
+        }
+        .modal-box .btn-row .btn-secondary:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-light);
+        }
+        .modal-box .msg {
+            font-size: 0.75rem;
+            padding: 0.4rem 0.9rem;
+            border-radius: 6px;
+            margin-top: 0.8rem;
+            display: none;
+            border-left: 3px solid transparent;
+        }
+        .modal-box .msg.show {
+            display: block;
+        }
+        .modal-box .msg.success {
+            color: var(--success);
+            border-left-color: var(--success);
+            background: rgba(56, 161, 105, 0.08);
+        }
+        .modal-box .msg.error {
+            color: var(--danger);
+            border-left-color: var(--danger);
+            background: rgba(229, 62, 62, 0.08);
+        }
+        .modal-box .msg.info {
+            color: var(--icon-color);
+            border-left-color: var(--icon-color);
+            background: rgba(45, 122, 255, 0.08);
+        }
+        body.dark .modal-box .msg.success {
+            background: rgba(104, 211, 145, 0.12);
+        }
+        body.dark .modal-box .msg.error {
+            background: rgba(252, 129, 129, 0.12);
+        }
+        body.dark .modal-box .msg.info {
+            background: rgba(123, 156, 255, 0.12);
+        }
+
+        /* ─── TOAST ─── */
+        .toast-error {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--toast-bg);
+            color: var(--toast-text);
+            padding: 0.8rem 1.4rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.9rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            z-index: 3000;
+            animation: slideUp 0.3s ease;
+            max-width: 400px;
+        }
+        .toast-error.hidden {
+            display: none;
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 860px) {
+            .sidebar {
+                width: 68px;
+                padding: 1rem 0;
+            }
+            .sidebar .brand {
+                font-size: 1.2rem;
+            }
+            .sidebar nav a i {
+                font-size: 1.3rem;
+            }
+            .sidebar nav a span {
+                font-size: 9px;
+            }
+            .top-bar {
+                padding: 0.5rem 1rem;
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .top-bar .flex {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .dashboard-wrap {
+                padding: 0 0.8rem;
+                margin: 1rem auto;
+            }
+            .cards-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 1rem;
+            }
+            .modal-box {
+                padding: 1.5rem 1.2rem;
+            }
+            .table-section {
+                padding: 1rem 0.8rem;
+            }
+            table {
+                font-size: 0.75rem;
+                min-width: 600px;
+            }
+            th,
+            td {
+                padding: 0.4rem 0.5rem;
+            }
+        }
+        @media (max-width: 550px) {
+            .sidebar {
+                width: 56px;
+            }
+            .sidebar nav a i {
+                font-size: 1.1rem;
+            }
+            .sidebar nav a span {
+                display: none;
+            }
+            .cards-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 0.8rem;
+            }
+            .dash-card {
+                padding: 1rem 0.6rem;
+            }
+            .dash-card .icon {
+                font-size: 1.8rem;
+            }
+            .dash-card .label {
+                font-size: 0.7rem;
+            }
+            .dash-card .desc {
+                font-size: 0.6rem;
+            }
+            .modal-box {
+                padding: 1rem 0.8rem;
+            }
+            .modal-box .modal-title {
+                font-size: 1rem;
+            }
+            .top-bar h1 {
+                font-size: 1rem;
+            }
+            .table-section {
+                padding: 0.6rem 0.4rem;
+            }
+            table {
+                font-size: 0.65rem;
+                min-width: 480px;
+            }
+            th,
+            td {
+                padding: 0.3rem 0.35rem;
+            }
+            .status-badge {
+                font-size: 0.55rem;
+                padding: 0.05rem 0.4rem;
+            }
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+            background: var(--bg-page);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-light);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* ─── LOADING SPINNER ─── */
+        .spinner-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.3);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            backdrop-filter: blur(2px);
+        }
+        .spinner-overlay.show {
+            display: flex;
+        }
+        .spinner {
+            width: 48px;
+            height: 48px;
+            border: 4px solid var(--border-light);
+            border-top-color: var(--icon-color);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ─── SPINNER ─── -->
+    <div class="spinner-overlay" id="spinnerOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- ─── SIDEBAR ─── -->
+    <aside class="sidebar no-print">
+        <div class="brand">JQN</div>
+        <nav id="sidebarNav">
+            <a href="Index.html"><i class="fas fa-chart-pie"></i><span data-i18n="navDashboard">Dashboard</span></a>
+            <a href="dashboard.html"><i class="fas fa-hand-holding-heart"></i><span data-i18n="navDonation">Donation</span></a>
+            <a href="Events.html"><i class="fas fa-calendar-alt"></i><span data-i18n="navEvents">Events</span></a>
+            <a href="reprots.html"><i class="fas fa-chart-bar"></i><span data-i18n="navReports">Reports</span></a>
+            <a href="Classroom.html" class="active"><i class="fas fa-users"></i><span data-i18n="navClassroom">Classroom</span></a>
+            <a href="JQNVolunteer.html"><i class="fas fa-hands-helping"></i><span data-i18n="navVolunteers">Volunteers</span></a>
+            <a href="Asset.html"><i class="fas fa-boxes"></i><span data-i18n="navAssets">Assets</span></a>
+            <a href="settings.html"><i class="fas fa-cog"></i><span data-i18n="navSettings">Settings</span></a>
+        </nav>
+    </aside>
+
+    <!-- ─── MAIN CONTENT ─── -->
+    <div class="main-content">
+
+        <!-- TOP BAR -->
+        <div class="top-bar no-print">
+            <div>
+                <h1><span data-i18n="headerPrefix">JQN · </span><span class="emerald" data-i18n="headerTitle">Classroom</span></h1>
+                <div class="sub" data-i18n="headerSub">Online Education System · Shia Mosque</div>
+            </div>
+            <div class="flex">
+                <span class="date-badge"><i class="far fa-calendar-alt" style="margin-right:6px;"></i><span id="currentDateTime"></span></span>
+                <button id="refreshBtn" class="refresh-small" title="Refresh"><i class="fas fa-sync-alt"></i></button>
+            </div>
+        </div>
+
+        <!-- DASHBOARD -->
+        <div class="dashboard-wrap">
+
+            <!-- 4 CARDS -->
+            <div class="cards-grid">
+                <div class="dash-card" data-modal="modalStudent">
+                    <span class="badge-count" id="studentCountBadge">0</span>
+                    <span class="icon"><i class="fas fa-user-plus"></i></span>
+                    <span class="label" data-i18n="cardStudent">Add Student</span>
+                    <span class="desc" data-i18n="cardStudentDesc">Enroll a new student</span>
+                </div>
+                <div class="dash-card" data-modal="modalClass">
+                    <span class="badge-count" id="classCountBadge">0</span>
+                    <span class="icon"><i class="fas fa-chalkboard-teacher"></i></span>
+                    <span class="label" data-i18n="cardClass">Add Class</span>
+                    <span class="desc" data-i18n="cardClassDesc">Create a new class</span>
+                </div>
+                <div class="dash-card" data-modal="modalFee">
+                    <span class="badge-count" id="feeCountBadge">0</span>
+                    <span class="icon"><i class="fas fa-coins"></i></span>
+                    <span class="label" data-i18n="cardFee">Update Fee</span>
+                    <span class="desc" data-i18n="cardFeeDesc">Record fee payments</span>
+                </div>
+                <div class="dash-card" data-modal="modalAttendance">
+                    <span class="badge-count" id="attCountBadge">0</span>
+                    <span class="icon"><i class="fas fa-clipboard-check"></i></span>
+                    <span class="label" data-i18n="cardAtt">Attendance</span>
+                    <span class="desc" data-i18n="cardAttDesc">Mark student attendance</span>
+                </div>
+            </div>
+
+            <!-- TABLE -->
+            <div class="table-section">
+                <div class="table-header">
+                    <h3><i class="fas fa-table"></i> <span data-i18n="tableTitle">Student Records</span></h3>
+                    <span class="count-badge" id="tableCount">0 <span data-i18n="studentsLabel">students</span></span>
+                </div>
+
+                <!-- ─── SEARCH BAR ─── -->
+                <div class="search-bar-wrap">
+                    <div class="search-input-wrapper">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search by name, father, phone, address, class..." />
+                    </div>
+                    <button id="clearSearchBtn" class="search-clear-btn" title="Clear search"><i class="fas fa-times-circle"></i></button>
+                    <span class="search-count" id="searchCount">0 results</span>
+                </div>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-i18n="thName">Name</th>
+                                <th data-i18n="thFather">Father's Name</th>
+                                <th data-i18n="thPhone">Phone No.</th>
+                                <th data-i18n="thAddress">Address</th>
+                                <th data-i18n="thAge">Age</th>
+                                <th data-i18n="thPickup">Pick-up</th>
+                                <th data-i18n="thClass">Class</th>
+                                <th data-i18n="thAttendance">Attendance</th>
+                                <th data-i18n="thFee">Fee</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <tr><td colspan="9" class="empty-table" data-i18n="noStudents">‹ No students enrolled yet ›</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════ -->
+    <!-- MODALS -->
+    <!-- ════════════════════════════════════════════════════════════ -->
+
+    <!-- MODAL: Add Student -->
+    <div class="modal-overlay" id="modalStudent">
+        <div class="modal-box">
+            <button class="close-modal" data-close="modalStudent">&times;</button>
+            <div class="modal-title"><i class="fas fa-user-plus"></i> <span data-i18n="modalStudentTitle">Add Student</span></div>
+            <div class="modal-sub" data-i18n="modalStudentSub">Fill in the details to enroll a new student.</div>
+            <form id="formStudent">
+                <div class="form-group">
+                    <label data-i18n="labelName">Name <span class="required">*</span></label>
+                    <input type="text" id="sName" placeholder="Full name" required />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelFather">Father's Name <span class="required">*</span></label>
+                    <input type="text" id="sFather" placeholder="Father's name" required />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelPhone">Phone No. <span class="required">*</span></label>
+                    <input type="text" id="sPhone" placeholder="e.g. 0300-1234567" required />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelAddress">Address <span class="required">*</span></label>
+                    <input type="text" id="sAddress" placeholder="Street, sector, house #" required />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelAge">Age <span class="required">*</span></label>
+                    <input type="number" id="sAge" placeholder="e.g. 16" min="1" max="99" required />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelPickup">Pick-up Status <span class="required">*</span></label>
+                    <select id="sPickup" required>
+                        <option value="self" data-i18n="optSelf">Self</option>
+                        <option value="parent" data-i18n="optParent">With Parent / Guardian</option>
+                        <option value="jqn" data-i18n="optJqn">JQN</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelClass">Class <span class="required">*</span></label>
+                    <select id="sClass" required>
+                        <option value="" data-i18n="optSelectClass">— Select a class —</option>
+                    </select>
+                </div>
+                <div class="btn-row">
+                    <button type="submit" class="btn btn-primary" data-i18n="btnEnroll">Enroll Student</button>
+                    <button type="button" class="btn btn-secondary" data-close="modalStudent" data-i18n="btnCancel">Cancel</button>
+                </div>
+                <div id="msgStudent" class="msg"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Add Class -->
+    <div class="modal-overlay" id="modalClass">
+        <div class="modal-box">
+            <button class="close-modal" data-close="modalClass">&times;</button>
+            <div class="modal-title"><i class="fas fa-chalkboard-teacher"></i> <span data-i18n="modalClassTitle">Add Class</span></div>
+            <div class="modal-sub" data-i18n="modalClassSub">Create a new class for the education system.</div>
+            <form id="formClass">
+                <div class="form-group">
+                    <label data-i18n="labelClassName">Class Name <span class="required">*</span></label>
+                    <input type="text" id="cName" placeholder="e.g. Mathematics 101" required />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelClassDesc">Description</label>
+                    <textarea id="cDesc" placeholder="Brief description of the class"></textarea>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelTeacher">Teacher <span class="required">*</span></label>
+                    <input type="text" id="cTeacher" placeholder="Teacher's name" required />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelSchedule">Schedule <span class="required">*</span></label>
+                    <input type="text" id="cSchedule" placeholder="e.g. Mon/Wed 10:00-12:00" required />
+                </div>
+                <div class="btn-row">
+                    <button type="submit" class="btn btn-primary" data-i18n="btnCreateClass">Create Class</button>
+                    <button type="button" class="btn btn-secondary" data-close="modalClass" data-i18n="btnCancel">Cancel</button>
+                </div>
+                <div id="msgClass" class="msg"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Update Fee -->
+    <div class="modal-overlay" id="modalFee">
+        <div class="modal-box">
+            <button class="close-modal" data-close="modalFee">&times;</button>
+            <div class="modal-title"><i class="fas fa-coins"></i> <span data-i18n="modalFeeTitle">Update Fee</span></div>
+            <div class="modal-sub" data-i18n="modalFeeSub">Record fee payment for a student.</div>
+            <form id="formFee">
+                <div class="form-group">
+                    <label data-i18n="labelStudent">Student <span class="required">*</span></label>
+                    <select id="fStudent" required>
+                        <option value="" data-i18n="optSelectStudent">— Select a student —</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelAmount">Amount (PKR) <span class="required">*</span></label>
+                    <input type="number" id="fAmount" placeholder="e.g. 5000" min="0" step="100" required />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelStatus">Status <span class="required">*</span></label>
+                    <select id="fStatus" required>
+                        <option value="paid" data-i18n="optPaid">Paid</option>
+                        <option value="unpaid" data-i18n="optUnpaid">Unpaid</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelDate">Date <span class="required">*</span></label>
+                    <input type="date" id="fDate" required />
+                </div>
+                <div class="btn-row">
+                    <button type="submit" class="btn btn-primary" data-i18n="btnRecordFee">Record Fee</button>
+                    <button type="button" class="btn btn-secondary" data-close="modalFee" data-i18n="btnCancel">Cancel</button>
+                </div>
+                <div id="msgFee" class="msg"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Attendance -->
+    <div class="modal-overlay" id="modalAttendance">
+        <div class="modal-box">
+            <button class="close-modal" data-close="modalAttendance">&times;</button>
+            <div class="modal-title"><i class="fas fa-clipboard-check"></i> <span data-i18n="modalAttTitle">Mark Attendance</span></div>
+            <div class="modal-sub" data-i18n="modalAttSub">Record attendance for a student.</div>
+            <form id="formAttendance">
+                <div class="form-group">
+                    <label data-i18n="labelStudent">Student <span class="required">*</span></label>
+                    <select id="aStudent" required>
+                        <option value="" data-i18n="optSelectStudent">— Select a student —</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelDate">Date <span class="required">*</span></label>
+                    <input type="date" id="aDate" required />
+                </div>
+                <div class="form-group">
+                    <label data-i18n="labelAttStatus">Status <span class="required">*</span></label>
+                    <select id="aStatus" required>
+                        <option value="present" data-i18n="optPresent">Present</option>
+                        <option value="absent" data-i18n="optAbsent">Absent</option>
+                    </select>
+                </div>
+                <div class="btn-row">
+                    <button type="submit" class="btn btn-primary" data-i18n="btnMarkAtt">Mark Attendance</button>
+                    <button type="button" class="btn btn-secondary" data-close="modalAttendance" data-i18n="btnCancel">Cancel</button>
+                </div>
+                <div id="msgAttendance" class="msg"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ─── TOAST ─── -->
+    <div class="toast-error hidden" id="errorToast"></div>
+
+    <script src="local-data.js"></script>
+<script>
+        (function() {
+            'use strict';
+
+            // ─── I18N DICTIONARY ───
+            const i18n = {
+                en: {
+                    navDashboard: 'Dashboard',
+                    navDonation: 'Donation',
+                    navEvents: 'Events',
+                    navReports: 'Reports',
+                    navClassroom: 'Classroom',
+                    navVolunteers: 'Volunteers',
+                    navAssets: 'Assets',
+                    navSettings: 'Settings',
+                    headerPrefix: 'JQN · ',
+                    headerTitle: 'Classroom',
+                    headerSub: 'Online Education System · Shia Mosque',
+                    cardStudent: 'Add Student',
+                    cardStudentDesc: 'Enroll a new student',
+                    cardClass: 'Add Class',
+                    cardClassDesc: 'Create a new class',
+                    cardFee: 'Update Fee',
+                    cardFeeDesc: 'Record fee payments',
+                    cardAtt: 'Attendance',
+                    cardAttDesc: 'Mark student attendance',
+                    tableTitle: 'Student Records',
+                    studentsLabel: 'students',
+                    thName: 'Name',
+                    thFather: "Father's Name",
+                    thPhone: 'Phone No.',
+                    thAddress: 'Address',
+                    thAge: 'Age',
+                    thPickup: 'Pick-up',
+                    thClass: 'Class',
+                    thAttendance: 'Attendance',
+                    thFee: 'Fee',
+                    noStudents: '‹ No students enrolled yet ›',
+                    modalStudentTitle: 'Add Student',
+                    modalStudentSub: 'Fill in the details to enroll a new student.',
+                    labelName: 'Name',
+                    labelFather: "Father's Name",
+                    labelPhone: 'Phone No.',
+                    labelAddress: 'Address',
+                    labelAge: 'Age',
+                    labelPickup: 'Pick-up Status',
+                    labelClass: 'Class',
+                    optSelf: 'Self',
+                    optParent: 'With Parent / Guardian',
+                    optJqn: 'JQN',
+                    optSelectClass: '— Select a class —',
+                    btnEnroll: 'Enroll Student',
+                    btnCancel: 'Cancel',
+                    modalClassTitle: 'Add Class',
+                    modalClassSub: 'Create a new class for the education system.',
+                    labelClassName: 'Class Name',
+                    labelClassDesc: 'Description',
+                    labelTeacher: 'Teacher',
+                    labelSchedule: 'Schedule',
+                    btnCreateClass: 'Create Class',
+                    modalFeeTitle: 'Update Fee',
+                    modalFeeSub: 'Record fee payment for a student.',
+                    labelStudent: 'Student',
+                    labelAmount: 'Amount (PKR)',
+                    labelStatus: 'Status',
+                    labelDate: 'Date',
+                    optPaid: 'Paid',
+                    optUnpaid: 'Unpaid',
+                    optSelectStudent: '— Select a student —',
+                    btnRecordFee: 'Record Fee',
+                    modalAttTitle: 'Mark Attendance',
+                    modalAttSub: 'Record attendance for a student.',
+                    labelAttStatus: 'Status',
+                    optPresent: 'Present',
+                    optAbsent: 'Absent',
+                    btnMarkAtt: 'Mark Attendance',
+                    searchPlaceholder: 'Search by name, father, phone, address, class...',
+                    searchResults: 'results',
+                    msgAllRequired: 'All required fields must be filled.',
+                    msgAgeRange: 'Age must be between 1 and 99.',
+                    msgEnrolled: '✓ {name} enrolled successfully!',
+                    msgClassCreated: '✓ Class "{name}" created!',
+                    msgFeeRecorded: '✓ Fee recorded for {name} ({status})',
+                    msgAttMarked: '✓ {status} marked for {name} on {date}',
+                    msgStudentNotFound: 'Student not found.',
+                    msgClassRequired: 'Name, Teacher, and Schedule are required.',
+                    msgAmountRequired: 'Student, amount, and date are required.',
+                    msgAttRequired: 'Student and date are required.',
+                    toastRefresh: '↻ Refreshed',
+                    toastEnroll: '✓ {name} enrolled',
+                    toastClass: '✓ Class "{name}" created',
+                    toastFee: '✓ Fee recorded for {name}',
+                    toastAtt: '✓ {status} marked for {name}',
+                    toastServerError: '⚠ Server error. Please try again.',
+                    toastNetworkError: '⚠ Network error. Check your connection.',
+                },
+                ur: {
+                    navDashboard: 'ڈیش بورڈ',
+                    navDonation: 'عطیہ',
+                    navEvents: 'ایونٹس',
+                    navReports: 'رپورٹس',
+                    navClassroom: 'کلاس روم',
+                    navVolunteers: 'رضاکار',
+                    navAssets: 'اثاثے',
+                    navSettings: 'ترتیبات',
+                    headerPrefix: 'جے کیو این · ',
+                    headerTitle: 'کلاس روم',
+                    headerSub: 'آن لائن تعلیمی نظام · شیعہ مسجد',
+                    cardStudent: 'طالب علم شامل کریں',
+                    cardStudentDesc: 'نیا طالب علم داخل کریں',
+                    cardClass: 'کلاس شامل کریں',
+                    cardClassDesc: 'نئی کلاس بنائیں',
+                    cardFee: 'فیس اپ ڈیٹ کریں',
+                    cardFeeDesc: 'فیس کی ادائیگی ریکارڈ کریں',
+                    cardAtt: 'حاضری',
+                    cardAttDesc: 'طالب علم کی حاضری ریکارڈ کریں',
+                    tableTitle: 'طالب علم کے ریکارڈز',
+                    studentsLabel: 'طلباء',
+                    thName: 'نام',
+                    thFather: 'والد کا نام',
+                    thPhone: 'فون نمبر',
+                    thAddress: 'پتہ',
+                    thAge: 'عمر',
+                    thPickup: 'اٹھاو',
+                    thClass: 'کلاس',
+                    thAttendance: 'حاضری',
+                    thFee: 'فیس',
+                    noStudents: '‹ ابھی تک کوئی طالب علم داخل نہیں ›',
+                    modalStudentTitle: 'طالب علم شامل کریں',
+                    modalStudentSub: 'نیا طالب علم داخل کرنے کے لیے تفصیلات پُر کریں۔',
+                    labelName: 'نام',
+                    labelFather: 'والد کا نام',
+                    labelPhone: 'فون نمبر',
+                    labelAddress: 'پتہ',
+                    labelAge: 'عمر',
+                    labelPickup: 'اٹھاو کی حالت',
+                    labelClass: 'کلاس',
+                    optSelf: 'خود',
+                    optParent: 'والدین / سرپرست کے ساتھ',
+                    optJqn: 'جے کیو این',
+                    optSelectClass: '— کلاس منتخب کریں —',
+                    btnEnroll: 'طالب علم داخل کریں',
+                    btnCancel: 'منسوخ کریں',
+                    modalClassTitle: 'کلاس شامل کریں',
+                    modalClassSub: 'تعلیمی نظام کے لیے نئی کلاس بنائیں۔',
+                    labelClassName: 'کلاس کا نام',
+                    labelClassDesc: 'تفصیل',
+                    labelTeacher: 'استاد',
+                    labelSchedule: 'شیڈول',
+                    btnCreateClass: 'کلاس بنائیں',
+                    modalFeeTitle: 'فیس اپ ڈیٹ کریں',
+                    modalFeeSub: 'طالب علم کی فیس کی ادائیگی ریکارڈ کریں۔',
+                    labelStudent: 'طالب علم',
+                    labelAmount: 'رقم (پاکستانی روپے)',
+                    labelStatus: 'حالت',
+                    labelDate: 'تاریخ',
+                    optPaid: 'ادا شدہ',
+                    optUnpaid: 'ادا نہیں',
+                    optSelectStudent: '— طالب علم منتخب کریں —',
+                    btnRecordFee: 'فیس ریکارڈ کریں',
+                    modalAttTitle: 'حاضری ریکارڈ کریں',
+                    modalAttSub: 'طالب علم کی حاضری ریکارڈ کریں۔',
+                    labelAttStatus: 'حالت',
+                    optPresent: 'موجود',
+                    optAbsent: 'غائب',
+                    btnMarkAtt: 'حاضری ریکارڈ کریں',
+                    searchPlaceholder: 'نام، والد، فون، پتہ، کلاس سے تلاش کریں...',
+                    searchResults: 'نتائج',
+                    msgAllRequired: 'تمام ضروری فیلڈز پُر کریں۔',
+                    msgAgeRange: 'عمر 1 اور 99 کے درمیان ہونی چاہیے۔',
+                    msgEnrolled: '✓ {name} کامیابی سے داخل ہو گئے!',
+                    msgClassCreated: '✓ کلاس "{name}" کامیابی سے بن گئی!',
+                    msgFeeRecorded: '✓ {name} کی فیس ریکارڈ ہو گئی ({status})',
+                    msgAttMarked: '✓ {name} کی حاضری {status} ریکارڈ ہو گئی ({date})',
+                    msgStudentNotFound: 'طالب علم نہیں ملا۔',
+                    msgClassRequired: 'نام، استاد اور شیڈول ضروری ہیں۔',
+                    msgAmountRequired: 'طالب علم، رقم اور تاریخ ضروری ہیں۔',
+                    msgAttRequired: 'طالب علم اور تاریخ ضروری ہیں۔',
+                    toastRefresh: '↻ تازہ کیا گیا',
+                    toastEnroll: '✓ {name} داخل ہو گئے',
+                    toastClass: '✓ کلاس "{name}" بن گئی',
+                    toastFee: '✓ {name} کی فیس ریکارڈ ہو گئی',
+                    toastAtt: '✓ {name} کی حاضری {status} ریکارڈ ہو گئی',
+                    toastServerError: '⚠ سرور کی خرابی۔ براہ کرم دوبارہ کوشش کریں۔',
+                    toastNetworkError: '⚠ نیٹ ورک کی خرابی۔ اپنا کنکشن چیک کریں۔',
+                }
+            };
+
+            // ─── STATE ───
+            let currentLang = 'en';
+            let searchTerm = '';
+
+            // ─── DATA STORE ───
+            const DB = {
+                students: [],
+                classes: [],
+                fees: [],
+                attendance: []
+            };
+
+            // ─── API BASE ───
+            const API_BASE = '/api';
+
+            // ─── HELPERS ───
+            function esc(str) {
+                if (!str) return '';
+                return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g,
+                    '&quot;');
+            }
+
+            function getDict() {
+                return i18n[currentLang] || i18n.en;
+            }
+
+            // ─── SPINNER ───
+            function showSpinner() {
+                document.getElementById('spinnerOverlay').classList.add('show');
+            }
+
+            function hideSpinner() {
+                document.getElementById('spinnerOverlay').classList.remove('show');
+            }
+
+            // ─── TOAST ───
+            function showToast(msg, isError = true) {
+                const toast = document.getElementById('errorToast');
+                toast.textContent = msg || 'Done.';
+                toast.classList.remove('hidden');
+                if (isError) {
+                    toast.style.background = 'var(--toast-bg)';
+                    toast.style.color = 'var(--toast-text)';
+                } else {
+                    toast.style.background = 'var(--success)';
+                    toast.style.color = '#fff';
+                }
+                clearTimeout(toast._hideTimer);
+                toast._hideTimer = setTimeout(() => toast.classList.add('hidden'), 3500);
+            }
+
+            // ─── API CALLS ───
+            async function apiFetch(endpoint, options = {}) {
+                const url = `${API_BASE}${endpoint}`;
+                const config = {
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    ...options,
+                };
+                if (options.body && typeof options.body === 'object') {
+                    config.body = JSON.stringify(options.body);
+                }
+                const response = await fetch(url, config);
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.error || errorData.message || `HTTP ${response.status}`);
+                }
+                return response.json();
+            }
+
+            // ─── FETCH ALL DATA ───
+            async function fetchAllData() {
+                showSpinner();
+                try {
+                    const [studentsRes, classesRes, feesRes, attRes] = await Promise.all([
+                        apiFetch('/students'),
+                        apiFetch('/classes'),
+                        apiFetch('/fees'),
+                        apiFetch('/attendance'),
+                    ]);
+                    DB.students = studentsRes?.students || [];
+                    DB.classes = classesRes?.classes || [];
+                    DB.fees = feesRes?.fees || [];
+                    DB.attendance = attRes?.attendance || [];
+                    refreshUI();
+                    hideSpinner();
+                    return true;
+                } catch (err) {
+                    hideSpinner();
+                    const d = getDict();
+                    showToast(d.toastServerError || 'Server error', true);
+                    console.error('Fetch error:', err.message);
+                    return false;
+                }
+            }
+
+            // ─── GETTERS ───
+            function getStudent(id) { return DB.students.find(s => s.id === id); }
+
+            function getClass(id) { return DB.classes.find(c => c.id === id); }
+
+            function getLatestFee(studentId) {
+                const fees = DB.fees.filter(f => f.studentId === studentId);
+                if (!fees.length) return null;
+                return fees.reduce((a, b) => new Date(a.date) > new Date(b.date) ? a : b);
+            }
+
+            function getLatestAttendance(studentId) {
+                const atts = DB.attendance.filter(a => a.studentId === studentId);
+                if (!atts.length) return null;
+                return atts.reduce((a, b) => new Date(a.date) > new Date(b.date) ? a : b);
+            }
+
+            function getClassName(classId) {
+                const cls = getClass(classId);
+                return cls ? cls.name : '—';
+            }
+
+            function getStudentCount() { return DB.students.length; }
+
+            function getClassCount() { return DB.classes.length; }
+
+            function getFeeCount() { return DB.fees.length; }
+
+            function getAttCount() { return DB.attendance.length; }
+
+            // ─── SEARCH ───
+            function searchStudents(term) {
+                if (!term.trim()) return DB.students;
+                const lowerTerm = term.toLowerCase().trim();
+                return DB.students.filter(s => {
+                    const className = getClassName(s.classId);
+                    return (s.name || '').toLowerCase().includes(lowerTerm) ||
+                        (s.fatherName || '').toLowerCase().includes(lowerTerm) ||
+                        (s.phone || '').toLowerCase().includes(lowerTerm) ||
+                        (s.address || '').toLowerCase().includes(lowerTerm) ||
+                        className.toLowerCase().includes(lowerTerm);
+                });
+            }
+
+            // ─── RENDER TABLE ───
+            function renderTable() {
+                const tbody = document.getElementById('tableBody');
+                const d = getDict();
+                const filtered = searchStudents(searchTerm);
+
+                if (!DB.students.length) {
+                    tbody.innerHTML =
+                        `<tr><td colspan="9" class="empty-table">${d.noStudents}</td></tr>`;
+                    document.getElementById('tableCount').innerHTML = `0 ${d.studentsLabel}`;
+                    document.getElementById('searchCount').textContent = `0 ${d.searchResults}`;
+                    return;
+                }
+
+                if (filtered.length === 0) {
+                    tbody.innerHTML =
+                        `<tr><td colspan="9" class="empty-table"><i class="fas fa-search" style="font-size:1.2rem; display:block; margin-bottom:0.5rem;"></i>No results found for "${esc(searchTerm)}"</td></tr>`;
+                    document.getElementById('tableCount').innerHTML = `${DB.students.length} ${d.studentsLabel}`;
+                    document.getElementById('searchCount').textContent = `0 ${d.searchResults}`;
+                    return;
+                }
+
+                let html = '';
+                for (const s of filtered) {
+                    const fee = getLatestFee(s.id);
+                    const att = getLatestAttendance(s.id);
+                    const className = getClassName(s.classId);
+                    html += `<tr>
+                        <td><strong>${esc(s.name)}</strong></td>
+                        <td>${esc(s.fatherName || '—')}</td>
+                        <td>${esc(s.phone || '—')}</td>
+                        <td>${esc(s.address || '—')}</td>
+                        <td>${s.age || '—'}</td>
+                        <td><span class="status-badge ${esc(s.pickupStatus || 'self')}">${esc(s.pickupStatus || 'self')}</span></td>
+                        <td>${esc(className)}</td>
+                        <td>${att ? `<span class="status-badge ${att.status}">${att.status}</span>` : '—'}</td>
+                        <td>${fee ? `<span class="status-badge ${fee.status}">${fee.status}</span>` : '—'}</td>
+                    </tr>`;
+                }
+                tbody.innerHTML = html;
+                document.getElementById('tableCount').innerHTML = `${DB.students.length} ${d.studentsLabel}`;
+                document.getElementById('searchCount').textContent = `${filtered.length} ${d.searchResults}`;
+            }
+
+            // ─── UPDATE BADGES ───
+            function updateBadges() {
+                document.getElementById('studentCountBadge').textContent = getStudentCount();
+                document.getElementById('classCountBadge').textContent = getClassCount();
+                document.getElementById('feeCountBadge').textContent = getFeeCount();
+                document.getElementById('attCountBadge').textContent = getAttCount();
+                document.querySelectorAll('.badge-count').forEach(el => {
+                    if (parseInt(el.textContent) === 0) el.classList.add('zero');
+                    else el.classList.remove('zero');
+                });
+            }
+
+            // ─── POPULATE SELECTS ───
+            function populateStudentSelects() {
+                const selects = ['fStudent', 'aStudent'];
+                const currentValues = {};
+                for (const id of selects) {
+                    const el = document.getElementById(id);
+                    if (el) currentValues[id] = el.value;
+                }
+                const d = getDict();
+                for (const id of selects) {
+                    const el = document.getElementById(id);
+                    if (!el) continue;
+                    const current = currentValues[id] || '';
+                    el.innerHTML = `<option value="">${d.optSelectStudent}</option>`;
+                    for (const s of DB.students) {
+                        const sel = s.id === current ? 'selected' : '';
+                        el.innerHTML += `<option value="${s.id}" ${sel}>${esc(s.name)}</option>`;
+                    }
+                }
+            }
+
+            function populateClassSelect() {
+                const el = document.getElementById('sClass');
+                if (!el) return;
+                const current = el.value;
+                const d = getDict();
+                el.innerHTML = `<option value="">${d.optSelectClass}</option>`;
+                for (const c of DB.classes) {
+                    const sel = c.id === current ? 'selected' : '';
+                    el.innerHTML += `<option value="${c.id}" ${sel}>${esc(c.name)}</option>`;
+                }
+            }
+
+            // ─── APPLY LANGUAGE ───
+            function applyLanguage() {
+                const d = getDict();
+                
+                // All elements with data-i18n (including nested ones)
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    if (d[key] !== undefined) {
+                        el.textContent = d[key];
+                    }
+                });
+                
+                // Select options with data-i18n
+                document.querySelectorAll('select option[data-i18n]').forEach(opt => {
+                    const key = opt.getAttribute('data-i18n');
+                    if (d[key] !== undefined) {
+                        opt.textContent = d[key];
+                    }
+                });
+                
+                // Buttons with data-i18n
+                document.querySelectorAll('button[data-i18n]').forEach(btn => {
+                    const key = btn.getAttribute('data-i18n');
+                    if (d[key] !== undefined) {
+                        btn.textContent = d[key];
+                    }
+                });
+                
+                // Search placeholder
+                const searchInput = document.getElementById('searchInput');
+                if (searchInput) {
+                    searchInput.placeholder = d.searchPlaceholder || 'Search...';
+                }
+                
+                // Update the search count label
+                renderTable();
+                updateBadges();
+            }
+
+            // ─── SIDEBAR HIGHLIGHT ───
+            function highlightSidebar() {
+                const currentPath = window.location.pathname.split('/').pop() || 'Classroom.html';
+                const links = document.querySelectorAll('#sidebarNav a');
+                links.forEach(link => {
+                    const href = link.getAttribute('href');
+                    link.classList.remove('active');
+                    if (href === currentPath) {
+                        link.classList.add('active');
+                    }
+                });
+                // If no match, keep Classroom active
+                if (!document.querySelector('#sidebarNav a.active')) {
+                    const classroomLink = document.querySelector('#sidebarNav a[href="Classroom.html"]');
+                    if (classroomLink) classroomLink.classList.add('active');
+                }
+            }
+
+            // ─── REFRESH UI ───
+            function refreshUI() {
+                applyLanguage();
+                renderTable();
+                updateBadges();
+                populateStudentSelects();
+                populateClassSelect();
+                highlightSidebar();
+            }
+
+            // ─── MODAL CONTROLS ───
+            function openModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('open');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeModal(id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('open');
+                document.body.style.overflow = '';
+                const msgs = el ? el.querySelectorAll('.msg') : [];
+                for (const m of msgs) { m.className = 'msg';
+                    m.textContent = ''; }
+            }
+
+            // ─── CARD CLICKS ───
+            document.querySelectorAll('.dash-card[data-modal]').forEach(card => {
+                card.addEventListener('click', function() {
+                    const id = this.dataset.modal;
+                    if (id === 'modalStudent') populateClassSelect();
+                    if (id === 'modalFee' || id === 'modalAttendance') populateStudentSelects();
+                    openModal(id);
+                });
+            });
+
+            document.querySelectorAll('[data-close]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    closeModal(this.dataset.close);
+                });
+            });
+
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        closeModal(this.id);
+                    }
+                });
+            });
+
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal-overlay.open').forEach(el => closeModal(el.id));
+                }
+            });
+
+            function showMsg(el, type, text) {
+                el.className = 'msg show ' + type;
+                el.textContent = text;
+            }
+
+            // ─── SEARCH EVENT LISTENERS ───
+            const searchInput = document.getElementById('searchInput');
+            const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+            searchInput.addEventListener('input', function() {
+                searchTerm = this.value;
+                renderTable();
+            });
+
+            clearSearchBtn.addEventListener('click', function() {
+                searchInput.value = '';
+                searchTerm = '';
+                renderTable();
+                searchInput.focus();
+            });
+
+            // ─── FORM: Add Student ───
+            document.getElementById('formStudent').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const msg = document.getElementById('msgStudent');
+                const d = getDict();
+                const name = document.getElementById('sName').value.trim();
+                const father = document.getElementById('sFather').value.trim();
+                const phone = document.getElementById('sPhone').value.trim();
+                const address = document.getElementById('sAddress').value.trim();
+                const age = parseInt(document.getElementById('sAge').value);
+                const pickup = document.getElementById('sPickup').value;
+                const classId = document.getElementById('sClass').value;
+
+                if (!name || !father || !phone || !address || !age || !classId) {
+                    showMsg(msg, 'error', d.msgAllRequired);
+                    return;
+                }
+                if (isNaN(age) || age < 1 || age > 99) {
+                    showMsg(msg, 'error', d.msgAgeRange);
+                    return;
+                }
+
+                try {
+                    showSpinner();
+                    await apiFetch('/students', {
+                        method: 'POST',
+                        body: { name, fatherName: father, phone, address, age, pickupStatus: pickup, classId }
+                    });
+                    await fetchAllData();
+                    showMsg(msg, 'success', d.msgEnrolled.replace('{name}', name));
+                    this.reset();
+                    document.getElementById('sClass').value = '';
+                    setTimeout(() => {
+                        if (msg.classList.contains('success')) { msg.className = 'msg';
+                            msg.textContent = ''; }
+                    }, 3000);
+                    showToast(d.toastEnroll.replace('{name}', name), false);
+                    hideSpinner();
+                } catch (err) {
+                    hideSpinner();
+                    showMsg(msg, 'error', err.message || d.toastServerError);
+                }
+            });
+
+            // ─── FORM: Add Class ───
+            document.getElementById('formClass').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const msg = document.getElementById('msgClass');
+                const d = getDict();
+                const name = document.getElementById('cName').value.trim();
+                const desc = document.getElementById('cDesc').value.trim();
+                const teacher = document.getElementById('cTeacher').value.trim();
+                const schedule = document.getElementById('cSchedule').value.trim();
+
+                if (!name || !teacher || !schedule) {
+                    showMsg(msg, 'error', d.msgClassRequired);
+                    return;
+                }
+
+                try {
+                    showSpinner();
+                    await apiFetch('/classes', {
+                        method: 'POST',
+                        body: { name, description: desc || '—', teacher, schedule }
+                    });
+                    await fetchAllData();
+                    showMsg(msg, 'success', d.msgClassCreated.replace('{name}', name));
+                    this.reset();
+                    setTimeout(() => {
+                        if (msg.classList.contains('success')) { msg.className = 'msg';
+                            msg.textContent = ''; }
+                    }, 3000);
+                    showToast(d.toastClass.replace('{name}', name), false);
+                    hideSpinner();
+                } catch (err) {
+                    hideSpinner();
+                    showMsg(msg, 'error', err.message || d.toastServerError);
+                }
+            });
+
+            // ─── FORM: Update Fee ───
+            document.getElementById('formFee').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const msg = document.getElementById('msgFee');
+                const d = getDict();
+                const studentId = document.getElementById('fStudent').value;
+                const amount = parseFloat(document.getElementById('fAmount').value);
+                const status = document.getElementById('fStatus').value;
+                const date = document.getElementById('fDate').value;
+
+                if (!studentId || isNaN(amount) || amount < 0 || !date) {
+                    showMsg(msg, 'error', d.msgAmountRequired);
+                    return;
+                }
+                const student = getStudent(studentId);
+                if (!student) {
+                    showMsg(msg, 'error', d.msgStudentNotFound);
+                    return;
+                }
+
+                try {
+                    showSpinner();
+                    await apiFetch('/fees', {
+                        method: 'POST',
+                        body: { studentId, amount, status, date }
+                    });
+                    await fetchAllData();
+                    showMsg(msg, 'success', d.msgFeeRecorded.replace('{name}', student.name).replace('{status}',
+                        status));
+                    this.reset();
+                    document.getElementById('fStudent').value = '';
+                    setTimeout(() => {
+                        if (msg.classList.contains('success')) { msg.className = 'msg';
+                            msg.textContent = ''; }
+                    }, 3000);
+                    showToast(d.toastFee.replace('{name}', student.name), false);
+                    hideSpinner();
+                } catch (err) {
+                    hideSpinner();
+                    showMsg(msg, 'error', err.message || d.toastServerError);
+                }
+            });
+
+            // ─── FORM: Attendance ───
+            document.getElementById('formAttendance').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                const msg = document.getElementById('msgAttendance');
+                const d = getDict();
+                const studentId = document.getElementById('aStudent').value;
+                const date = document.getElementById('aDate').value;
+                const status = document.getElementById('aStatus').value;
+
+                if (!studentId || !date) {
+                    showMsg(msg, 'error', d.msgAttRequired);
+                    return;
+                }
+                const student = getStudent(studentId);
+                if (!student) {
+                    showMsg(msg, 'error', d.msgStudentNotFound);
+                    return;
+                }
+
+                try {
+                    showSpinner();
+                    await apiFetch('/attendance', {
+                        method: 'POST',
+                        body: { studentId, date, status }
+                    });
+                    await fetchAllData();
+                    showMsg(msg, 'success', d.msgAttMarked.replace('{name}', student.name).replace('{status}',
+                        status).replace('{date}', date));
+                    this.reset();
+                    document.getElementById('aStudent').value = '';
+                    setTimeout(() => {
+                        if (msg.classList.contains('success')) { msg.className = 'msg';
+                            msg.textContent = ''; }
+                    }, 3000);
+                    showToast(d.toastAtt.replace('{name}', student.name).replace('{status}', status), false);
+                    hideSpinner();
+                } catch (err) {
+                    hideSpinner();
+                    showMsg(msg, 'error', err.message || d.toastServerError);
+                }
+            });
+
+            // ─── CLOCK ───
+            function updateClock() {
+                const now = new Date();
+                document.getElementById('currentDateTime').textContent = now.toLocaleString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            }
+            updateClock();
+            setInterval(updateClock, 30000);
+
+            // ─── REFRESH ───
+            document.getElementById('refreshBtn').addEventListener('click', function() {
+                fetchAllData();
+                const d = getDict();
+                showToast(d.toastRefresh, false);
+            });
+
+            // ─── STORAGE SYNC (theme & lang) ───
+            window.addEventListener('storage', function(e) {
+                if (e.key === 'darkMode') {
+                    if (e.newValue === 'true') document.body.classList.add('dark');
+                    else document.body.classList.remove('dark');
+                }
+                if (e.key === 'lang') {
+                    if (e.newValue === 'en' || e.newValue === 'ur') {
+                        currentLang = e.newValue;
+                        refreshUI();
+                    }
+                }
+            });
+
+            // Also listen for language change events from other pages
+            window.addEventListener('languageChange', function(e) {
+                if (e.detail && (e.detail === 'en' || e.detail === 'ur')) {
+                    currentLang = e.detail;
+                    refreshUI();
+                }
+            });
+
+            function loadTheme() {
+                const dark = localStorage.getItem('darkMode') === 'true';
+                if (dark) document.body.classList.add('dark');
+                else document.body.classList.remove('dark');
+            }
+
+            function loadLanguage() {
+                const saved = localStorage.getItem('lang');
+                if (saved === 'en' || saved === 'ur') {
+                    currentLang = saved;
+                } else {
+                    currentLang = 'en';
+                }
+            }
+
+            // ─── INIT ───
+            loadTheme();
+            loadLanguage();
+            const today = new Date().toISOString().slice(0, 10);
+            document.getElementById('fDate').value = today;
+            document.getElementById('aDate').value = today;
+            
+            // Apply language immediately on load
+            applyLanguage();
+            
+            fetchAllData();
+
+            window.__JQN_DB = DB;
+            window.__JQN_refresh = fetchAllData;
+            window.__JQN_applyLang = function(lang) {
+                if (lang === 'en' || lang === 'ur') {
+                    currentLang = lang;
+                    refreshUI();
+                }
+            };
+            window.__JQN_getLang = function() {
+                return currentLang;
+            };
+
+            console.log('📚 JQN Classroom (local browser storage) loaded.');
+            console.log(`👥 ${DB.students.length} students, ${DB.classes.length} classes`);
+
+        })();
+    </script>
+
+</body>
+</html>
